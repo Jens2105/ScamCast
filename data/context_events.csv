@@ -1,0 +1,11 @@
+id,known_from,class,asset,big,detail,url
+E01,2023-12-21,payout,,1,Bank-sector interest refund package announced (payouts from 2024-02-05),https://www.samsungfire.com/download/consumer/ca_d54.pdf
+E02,2025-04-22,incident,,1,SK Telecom USIM data breach disclosed,https://news.sktelecom.com/?p=211423
+E03,2025-06-20,payout,,1,Consumption coupon approved (applications from 2025-07-21),https://www.fsc.go.kr/edu/news/84960
+E04,2025-09-26,outage,,1,NIRS data-centre fire takes government systems down,https://www.fsc.go.kr/po010107/85418?curPage=23
+E05,2025-10-15,asset_boom,gold,0,Gold price rally (+29.5% Oct 2025 to Feb 2026),https://image.kebhana.com/cont/download/menu/menu08/notice_1523996.pdf
+E06,2025-10-27,asset_boom,stocks,1,KOSPI/KOSDAQ boom,https://kbmaeil.com/article/20260127500064
+E07,2025-11-29,incident,,1,Coupang customer-data leak,https://www.fsc.go.kr/edu/news/85869
+E08,2026-02-06,incident,,0,Bithumb mis-payment incident,https://fsc.go.kr/po010103/86271?curPage=46
+E09,2026-03-20,incident,,0,Lender (대부업체) hack; date approximate,https://www.khan.co.kr/article/202603271031001/
+E10,2026-09-25,incident,,1,Data leaks at several financial firms; date approximate,https://www.korea.kr/news/policyNewsView.do?newsId=148973086

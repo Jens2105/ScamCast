@@ -1,0 +1,19 @@
+id,first_seen_abroad,part,note,reference
+F01,2023-03-01,tool:deepfake,AI voice/video clones of relatives or executives,US FTC consumer alert on voice-clone family emergency scams (Mar 2023); verify
+F02,2024-01-01,tool:ai_persona,AI-generated personas/chatbots in investment and romance scams,UNODC reporting on SE Asia scam compounds (2024); verify
+F03,2023-12-01,control:self_confinement,'Cyber kidnapping': victims told to isolate themselves,US press/FBI warnings on cyber kidnapping of foreign students (Dec 2023); verify
+F04,2024-01-29,money:gold,Victims told to convert savings to gold for couriers,FBI IC3 public service announcement on gold-courier scams (Jan 2024); verify
+F05,2018-01-01,money:gift_card,Scammers demand payment in gift cards,US FTC consumer data (long-standing); verify
+F06,2022-06-01,control:victim_calls,Callback phishing: victim is made to call the scammer,Callback-phishing (TOAD) campaigns 2021-22; verify
+F07,2023-06-01,tool:esim_swap,SIM-swap / eSIM takeover to capture codes,UK/US SIM-swap fraud reporting (2023); verify
+F08,2023-01-01,tool:account_takeover,Hijacked messaging accounts used to scam contacts,WhatsApp account-hijack warnings (2023); verify
+F09,2023-12-01,tool:qr_code,QR-code phishing (quishing),US FTC alert on QR-code scams (Dec 2023); verify
+F10,2022-01-01,money:crypto_atm,Victims told to pay through crypto ATMs,US FTC data spotlight on crypto-ATM scams; verify
+F11,2022-01-01,pretext:recovery,Recovery scams aimed at past victims,US FTC consumer alerts; verify
+F12,2023-06-01,pretext:job,Task / fake-job scams,US FTC data on job scams (2023); verify
+F13,2024-04-01,pretext:utility,Utility shut-off threats,US utility-scam warnings; verify
+F14,2022-06-01,tool:bait_document,Fake arrest warrants in police-impersonation scams,Overseas Chinese-police impersonation scam warnings (2022-23); verify
+F15,2022-01-01,pretext:tech_support,Tech-support pop-ups leading to remote access,US FTC data; verify
+F16,2022-01-01,pretext:romance,Romance scams moving victims to crypto,US FTC data; verify
+F17,2023-02-01,pretext:charity_disaster,Fake charity appeals after disasters,Post-earthquake charity scam warnings (Feb 2023); verify
+F18,2023-01-01,pretext:visa_immigration,Visa/immigration-office impersonation of foreign residents,Immigration-impersonation scam warnings (US/UK); verify

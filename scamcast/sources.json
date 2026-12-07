@@ -1,0 +1,42 @@
+{
+  "_note": "List pages of official sources. {page} is replaced by the page number. link_regex must match the detail-page href; group 1 is the item id. 'verified' = structure checked on 2026-12-07.",
+  "sources": [
+    {
+      "id": "fsc_press",
+      "org": "FSC",
+      "list_url": "https://www.fsc.go.kr/no010101?curPage={page}",
+      "base": "https://www.fsc.go.kr",
+      "link_regex": "/no010101/(\\d+)",
+      "verified": true
+    },
+    {
+      "id": "kisa_press",
+      "org": "KISA",
+      "list_url": "https://www.kisa.or.kr/402?page={page}",
+      "base": "https://www.kisa.or.kr",
+      "link_regex": "/402/form\\?postSeq=(\\d+)",
+      "verified": true,
+      "enabled": false,
+      "why_disabled": "robots.txt disallows automated access to the press board (checked 2026-12-07). KISA alerts usually also appear via MSIT/FSC; add them by hand with review if needed."
+    },
+    {
+      "id": "police_koreakr",
+      "org": "Police",
+      "list_url": "https://www.korea.kr/news/policyNewsList.do?repCodeType=%EC%A0%95%EB%B6%80%EB%B6%80%EC%B2%98&repCode=B00002&pWiseMinistry=ministryNews&pageIndex={page}",
+      "base": "https://www.korea.kr",
+      "link_regex": "(?:policyNewsView|ministryNewsView)\\.do\\?newsId=(\\d+)",
+      "verified": false,
+      "_note": "The old URL was a summary page with no paging. This is the full police news list; pageIndex is unconfirmed. If the log says 'page 2 repeats page 1', open page 2 in a browser and copy the parameter.",
+      "enabled": true
+    },
+    {
+      "id": "fss_alerts",
+      "org": "FSS",
+      "list_url": "https://www.fss.or.kr/fss/bbs/B0000188/list.do?menuNo=200218&pageIndex={page}",
+      "base": "https://www.fss.or.kr",
+      "link_regex": "view\\.do\\?[^\"']*nttId=(\\d+)",
+      "verified": true,
+      "_note": "This is the FSS general press-release board (all topics); the strict title filter does the selection."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: rebuild-site
+on:
+  push:
+    branches: [main]
+    paths: ["data/**", "scamcast/**", "output/forecast_*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m unittest discover tests
+      - run: python3 scamcast/backtest.py > /dev/null
+      - run: python3 scamcast/calib_eval.py > /dev/null
+      - run: python3 scamcast/build_site.py
+      - name: Commit rebuilt page
+        run: |
+          git config user.name "scamcast-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs output/backtest.json output/calibration.json
+          git diff --cached --quiet || git commit -m "site: rebuild after data change"
+          git push

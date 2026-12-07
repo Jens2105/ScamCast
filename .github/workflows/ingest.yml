@@ -1,0 +1,27 @@
+name: daily-ingest
+on:
+  schedule:
+    - cron: "17 0 * * *"   # 09:17 KST every day
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m unittest discover tests
+      - run: python3 scamcast/ingest.py --pages 2 | tee ingest.log
+      - name: Open a PR with new items for review
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: ingest/auto
+          title: "New official alerts to review"
+          commit-message: "ingest: new official alerts"
+          body-path: ingest.log
+          add-paths: |
+            data/inbox.jsonl
+            data/seen.json

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScamCast — 보이스피싱 수법 예측 / Korean voice-phishing forecast</title>
+<meta name="description" content="Scam-intelligence pipeline that turns Korean regulator and police alerts into structured fraud intelligence, plus a backtested forecast of emerging voice-phishing techniques.">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+--ring:rgba(11,11,11,.10);--s1:#257de0;--good:#0aac23;--good-ink:#006c10;--crit:#dc3c3d;--chip:#f0f0f0;--track:#ececec}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);--s1:#338ced;--good-ink:#53c556;--chip:#262626;--track:#2a2a2a}}
+:root[data-theme=dark]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;
+--ring:rgba(255,255,255,.10);--s1:#338ced;--good-ink:#53c556;--chip:#262626;--track:#2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+[data-lang=ko] [lang=en],[data-lang=en] [lang=ko]{display:none}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:19px;margin:0 0 4px}
+.sub,.small,.tick,.axis-title{color:var(--ink2)} .small{font-size:13px}
+.toggles button{font:inherit;font-size:13px;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:20px;margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1} .stat span{font-size:13px;color:var(--ink2)}
+ul.wl{list-style:none;padding:0;margin:12px 0 0} .watch{border-top:1px solid var(--grid);padding:12px 0}
+.w-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rank{font-weight:700;width:22px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 9px;font-size:13px;margin:2px 4px 2px 0}
+.new{font-size:12px;font-weight:600;border:1px solid var(--s1);color:var(--ink);border-radius:999px;padding:0 8px}
+.status{margin-left:auto;font-size:13px;font-weight:600} .status.hit{color:var(--good-ink)} .status.miss{color:var(--crit)} .status.pending{color:var(--ink2)}
+.prob{display:flex;align-items:center;gap:10px;margin:6px 0 2px 28px}
+.track{flex:0 1 260px;height:8px;background:var(--track);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--s1);border-radius:0 4px 4px 0}
+.pv{font-variant-numeric:tabular-nums;font-weight:600} .warn{margin:2px 0 0 28px} .watch .small{margin-left:28px}
+table{width:100%;border-collapse:collapse;font-size:14px} td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:600} .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:inherit;text-decoration-color:var(--axis)} a:hover{text-decoration-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:16px} @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.chart{width:100%;height:auto;display:block;margin-top:8px} .chart.square{max-width:380px}
+.chart .grid{stroke:var(--grid);stroke-width:1} .chart .axis{stroke:var(--axis);stroke-width:1}
+.chart .ref{stroke:var(--axis);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .bar{fill:var(--s1)} .chart .dot{fill:var(--s1);stroke:var(--surface);stroke-width:2}
+.chart .hit{fill:transparent;cursor:default} .chart .hit:hover+.bar,.chart .hit:focus{outline:none}
+.chart text{font-size:11px;fill:var(--ink2)} .chart .axis-title{font-size:12px}
+details{margin-top:8px} summary{cursor:pointer;color:var(--ink2);font-size:13px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);border-radius:8px;
+padding:6px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:9;max-width:260px}
+.callout{border-left:3px solid var(--s1);padding:2px 0 2px 12px;margin:10px 0}
+@media (max-width:600px){table.alerts td:nth-child(2),table.alerts th:nth-child(2){display:none}
+table.alerts td.num{font-size:12px;white-space:normal;width:64px} .card{padding:16px} .prob,.warn,.watch .small{margin-left:0}}
+footer{margin-top:24px;font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>ScamCast</h1>
+    <div class="sub"><span lang="ko">공식 경보를 구조화하고, 다음 보이스피싱 수법을 예측합니다</span><span lang="en">Structured Korean scam alerts and a forecast of the next voice-phishing techniques</span></div>
+  </div>
+  <div class="toggles"><button id="lang" type="button">English</button> <button id="theme" type="button" aria-label="theme">◐</button></div>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>35</b><span><span lang="ko">수집된 공식 경보 (2024~)</span><span lang="en">official alerts tracked (2024–)</span></span></div>
+  <div class="stat"><b>0/10</b><span><span lang="ko">현재 예측 적중</span><span lang="en">current forecast confirmed</span></span></div>
+  <div class="stat"><b>6/26</b><span><span lang="ko">백테스트: 신종 요소 사전 포착</span><span lang="en">backtest: new techniques flagged early</span></span></div>
+  <div class="stat"><b>205</b><span><span lang="ko">예측 기간 남은 일수</span><span lang="en">days left in forecast window</span></span></div>
+</div>
+
+<section class="card">
+  <h2><span lang="ko">감시 목록 (향후 6개월)</span><span lang="en">Watch-list (next 6 months)</span></h2>
+  <div class="small"><span lang="ko">2026-12-08 고정 발표 · 기간 2026-12-08 ~ 2027-06-30 · 확률×피해 규모 순 · 공식 경보가 해당 요소를 모두 포함하면 적중</span><span lang="en">Frozen 2026-12-08 · window 2026-12-08 – 2027-06-30 · ranked by probability × harm · confirmed when an official alert contains all listed parts</span></div>
+  <ul class="wl"><li class="watch">
+  <div class="w-head"><span class="rank">1</span><span class="chip" title="pretext:incident_compensation"><span lang="ko">유출·사고 보상</span><span lang="en">breach compensation</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:69%"></div></div>
+    <span class="pv">69%</span></div>
+  <p class="warn"><span lang="ko">개인정보 유출·장애를 언급하며 &#x27;보상&#x27;이나 &#x27;특별대출&#x27;을 안내하는 연락.</span><span lang="en">&#x27;Compensation&#x27; or &#x27;special loan&#x27; offers that mention a data leak or outage.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">2</span><span class="chip" title="control:victim_calls"><span lang="ko">피해자가 직접 전화</span><span lang="en">victim calls back</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:35%"></div></div>
+    <span class="pv">35%</span></div>
+  <p class="warn"><span lang="ko">확인하라며 전화번호를 알려주는 문자·전화. 공식 번호를 직접 찾아서 거세요.</span><span lang="en">A message or caller who gives you a number to call &#x27;to confirm&#x27;. Use the official number you look up yourself.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">3</span><span class="chip" title="money:crypto_atm"><span lang="ko">가상자산 ATM</span><span lang="en">crypto ATM</span></span><span class="new"><span lang="ko">국내 미확인</span><span lang="en">new to Korea</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:32%"></div></div>
+    <span class="pv">32%</span></div>
+  <p class="warn"><span lang="ko">가상자산 ATM·키오스크로 돈을 보내라는 요구.</span><span lang="en">Being told to pay through a crypto kiosk/ATM.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">4</span><span class="chip" title="channel:messenger"><span lang="ko">메신저</span><span lang="en">messenger</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:35%"></div></div>
+    <span class="pv">35%</span></div>
+  <p class="warn"><span lang="ko">&#x27;보안상&#x27; 이유로 전화에서 메신저로 옮기자는 요구.</span><span lang="en">Contact moved from a phone call to a messenger app &#x27;for security&#x27;.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">5</span><span class="chip" title="channel:email"><span lang="ko">이메일</span><span lang="en">email</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:35%"></div></div>
+    <span class="pv">35%</span></div>
+  <p class="warn"><span lang="ko">채무·보상·환급을 이유로 회신·코인·클릭을 요구하는 이메일.</span><span lang="en">Emails about debts, compensation or refunds that ask for a reply, coin or a click.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">6</span><span class="chip" title="tool:esim_swap"><span lang="ko">eSIM 탈취</span><span lang="en">eSIM takeover</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:35%"></div></div>
+    <span class="pv">35%</span></div>
+  <p class="warn"><span lang="ko">신청하지 않은 유심·eSIM 변경 알림, 갑자기 신호가 끊긴 뒤 계정 알림이 오는 경우.</span><span lang="en">Unexpected SIM/eSIM change notices, or loss of mobile signal followed by account alerts.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">7</span><span class="chip" title="tool:account_takeover"><span lang="ko">계정 탈취</span><span lang="en">account takeover</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:35%"></div></div>
+    <span class="pv">35%</span></div>
+  <p class="warn"><span lang="ko">지인 계정으로 온 인증번호·송금·링크 요청.</span><span lang="en">Messages from a friend&#x27;s account asking for codes, money or a link click.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">8</span><span class="chip" title="money:cash_handoff"><span lang="ko">현금 전달</span><span lang="en">cash handoff</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:26%"></div></div>
+    <span class="pv">26%</span></div>
+  <p class="warn"><span lang="ko">현금을 직접 받으러 오는 사람.</span><span lang="en">Anyone sent to collect cash from you in person.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">9</span><span class="chip" title="money:crypto"><span lang="ko">가상자산</span><span lang="en">crypto</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:26%"></div></div>
+    <span class="pv">26%</span></div>
+  <p class="warn"><span lang="ko">&#x27;기관&#x27;이 예금을 가상자산으로 옮기라고 하는 경우.</span><span lang="en">Any &#x27;official&#x27; who asks you to move savings into crypto.</span></p></div></li><li class="watch">
+  <div class="w-head"><span class="rank">10</span><span class="chip" title="money:gold"><span lang="ko">금</span><span lang="en">gold</span></span>
+    <span class="status pending"><span lang="ko">◷ 대기</span><span lang="en">◷ Pending</span></span></div>
+  <div class="w-body"><div class="prob"><div class="track"><div class="fill" style="width:26%"></div></div>
+    <span class="pv">26%</span></div>
+  <p class="warn"><span lang="ko">금을 사라는 요구, 또는 금을 팔 때 제3자 명의 계좌로 대금이 들어오는 경우.</span><span lang="en">Being asked to buy gold, or to sell gold to a buyer who pays from someone else&#x27;s account.</span></p></div></li></ul>
+  <p class="small"><span lang="ko">예측 파일 forecast_2026-12-08_v2-calibrated.json은 SHA-256으로 고정되어 사후 수정할 수 없습니다. 확률은 과거 결과로 보정된 값입니다.</span><span lang="en">Forecast file forecast_2026-12-08_v2-calibrated.json is locked with a SHA-256 hash and cannot be edited afterwards. Probabilities are calibrated on past outcomes.</span></p>
+</section>
+
+<section class="card">
+  <h2><span lang="ko">최근 공식 경보</span><span lang="en">Latest official alerts</span></h2>
+  <div class="small"><span lang="ko">금융위·금감원·경찰청 발표를 매일 수집하고 사람이 검토합니다. 마지막 경보: 2026-12-07</span><span lang="en">FSC, FSS and police releases are collected daily and checked by a person. Latest alert: 2026-12-07</span></div>
+  <table class="alerts"><thead><tr><th><span lang="ko">날짜</span><span lang="en">Date</span></th><th><span lang="ko">기관</span><span lang="en">Source</span></th><th><span lang="ko">경보 · 요소</span><span lang="en">Alert · parts</span></th></tr></thead><tbody><tr><td class="num">2026-12-07</td><td>FSS</td><td><a href="https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=250360&amp;menuNo=200218&amp;pageIndex=1">&#x27;OO증권 최이사입니다. 오늘의 추천 종목은..&#x27; 금융회사를 사칭한 가짜 주식거래 앱을 조심하세요</a><div><span class="chip" title="money:transfer"><span lang="ko">계좌이체</span><span lang="en">transfer</span></span><span class="chip" title="pretext:institution"><span lang="ko">기관 사칭</span><span lang="en">agency impersonation</span></span><span class="chip" title="pretext:investment"><span lang="ko">투자</span><span lang="en">investment</span></span><span class="chip" title="target:investors"><span lang="ko">투자자</span><span lang="en">investors</span></span><span class="chip" title="tool:fake_site"><span lang="ko">가짜 사이트·앱</span><span lang="en">fake site / app</span></span></div></td></tr><tr><td class="num">2026-11-26</td><td>FSC</td><td><a href="https://www.fsc.go.kr/no010101/88240?srchCtgry=&amp;curPage=3&amp;srchKey=&amp;srchText=&amp;srchBeginDt=&amp;srchEndDt=">“다음 미션만 성공하면 수익금이 2배?” ☞ 나만 아는 ‘꿀알바’가 아닌 ‘팀미션사기‘ 입니다.</a><div><span class="chip" title="money:transfer"><span lang="ko">계좌이체</span><span lang="en">transfer</span></span><span class="chip" title="pretext:investment"><span lang="ko">투자</span><span lang="en">investment</span></span><span class="chip" title="pretext:job"><span lang="ko">구인·부업</span><span lang="en">job / side gig</span></span><span class="chip" title="target:youth"><span lang="ko">청년층</span><span lang="en">young adults</span></span></div></td></tr><tr><td class="num">2026-11-13</td><td>FSS</td><td><a href="https://eiec.kdi.re.kr/policy/materialView.do?num=289444">Community-centre staff impersonation; victim calls fake FSS number</a><div><span class="chip" title="control:secrecy"><span lang="ko">비밀 유지 요구</span><span lang="en">secrecy demand</span></span><span class="chip" title="control:victim_calls"><span lang="ko">피해자가 직접 전화</span><span lang="en">victim calls back</span></span><span class="chip" title="pretext:institution"><span lang="ko">기관 사칭</span><span lang="en">agency impersonation</span></span><span class="chip" title="pretext:local_official"><span lang="ko">주민센터·세무서 사칭</span><span lang="en">local official</span></span><span class="chip" title="target:general"><span lang="ko">일반</span><span lang="en">general public</span></span></div></td></tr><tr><td class="num">2026-10-26</td><td>FSS</td><td><a href="https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=243940&amp;menuNo=200218&amp;pageIndex=15">고수익 아르바이트와 통장매매의 유혹! 나도 모르게 금융사기 범죄자가 될 수 있습니다!</a><div><span class="chip" title="money:cash_handoff"><span lang="ko">현금 전달</span><span lang="en">cash handoff</span></span><span class="chip" title="money:mule_account"><span lang="ko">대포통장</span><span lang="en">mule account</span></span><span class="chip" title="pretext:job"><span lang="ko">구인·부업</span><span lang="en">job / side gig</span></span><span class="chip" title="target:job_seekers"><span lang="ko">구직자</span><span lang="en">job seekers</span></span><span class="chip" title="target:youth"><span lang="ko">청년층</span><span lang="en">young adults</span></span></div></td></tr><tr><td class="num">2026-10-22</td><td>FSS</td><td><a href="https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=243282&amp;menuNo=200218&amp;pageIndex=16">유명 가상자산거래소의 블록체인 네트워크를 사칭한 가짜 체인 사기에 주의하세요</a><div><span class="chip" title="money:crypto"><span lang="ko">가상자산</span><span lang="en">crypto</span></span><span class="chip" title="target:investors"><span lang="ko">투자자</span><span lang="en">investors</span></span><span class="chip" title="tool:fake_site"><span lang="ko">가짜 사이트·앱</span><span lang="en">fake site / app</span></span></div></td></tr><tr><td class="num">2026-10-06</td><td>FSC+FSS</td><td><a href="https://www.korea.kr/news/policyNewsView.do?newsId=148973086">Financial-sector data leaks: compensation / special-loan phishing</a><div><span class="chip" title="pretext:incident_compensation"><span lang="ko">유출·사고 보상</span><span lang="en">breach compensation</span></span><span class="chip" title="pretext:loan"><span lang="ko">대출 빙자</span><span lang="en">loan offer</span></span><span class="chip" title="target:general"><span lang="ko">일반</span><span lang="en">general public</span></span><span class="chip" title="tool:malicious_app"><span lang="ko">악성앱</span><span lang="en">malicious app</span></span><span class="chip" title="tool:remote_app"><span lang="ko">원격제어앱</span><span lang="en">remote-control app</span></span></div></td></tr><tr><td class="num">2026-09-22</td><td>FSS</td><td><a href="https://spot.wooribank.com/pot/Dream?withyou=CQCCS0057">Chuseok fake investment warning</a><div><span class="chip" title="pretext:investment"><span lang="ko">투자</span><span lang="en">investment</span></span><span class="chip" title="target:investors"><span lang="ko">투자자</span><span lang="en">investors</span></span></div></td></tr><tr><td class="num">2026-09-18</td><td>FSC</td><td><a href="https://www.fsc.go.kr/no010101/87779?srchCtgry=&amp;curPage=19&amp;srchKey=&amp;srchText=&amp;srchBeginDt=&amp;srchEndDt=">추석 명절 전후 보이스피싱 피해에 주의하세요!</a><div><span class="chip" title="channel:sms"><span lang="ko">문자</span><span lang="en">SMS</span></span><span class="chip" title="pretext:incident_compensation"><span lang="ko">유출·사고 보상</span><span lang="en">breach compensation</span></span><span class="chip" title="pretext:public_fine"><span lang="ko">과태료·범칙금</span><span lang="en">fines</span></span><span class="chip" title="pretext:shopping"><span lang="ko">쇼핑몰</span><span lang="en">shopping</span></span><span class="chip" title="tool:malicious_app"><span lang="ko">악성앱</span><span lang="en">malicious app</span></span></div></td></tr><tr><td class="num">2026-08-10</td><td>FSS</td><td><a href="https://eiec.kdi.re.kr/policy/materialView.do?num=285217">Gift-card kiosk laundering; &#x27;buy gift cards to get a loan&#x27; mule recruitment</a><div><span class="chip" title="control:secrecy"><span lang="ko">비밀 유지 요구</span><span lang="en">secrecy demand</span></span><span class="chip" title="money:gift_card"><span lang="ko">상품권</span><span lang="en">gift cards</span></span><span class="chip" title="money:mule_account"><span lang="ko">대포통장</span><span lang="en">mule account</span></span><span class="chip" title="pretext:loan"><span lang="ko">대출 빙자</span><span lang="en">loan offer</span></span><span class="chip" title="target:low_credit"><span lang="ko">저신용자</span><span lang="en">low-credit borrowers</span></span></div></td></tr><tr><td class="num">2026-08-10</td><td>FSC</td><td><a href="https://www.fsc.go.kr/no010101/87493?srchCtgry=&amp;curPage=26&amp;srchKey=&amp;srchText=&amp;srchBeginDt=&amp;srchEndDt=">“시청 김주무관인데요, 무전기를 도매가로 대리구매 해주시면 차액을 챙겨드리겠습니다.” ☞ 공무원의 달콤한 대리구매 유혹, 100% 신종피싱 사기입니다.</a><div><span class="chip" title="money:transfer"><span lang="ko">계좌이체</span><span lang="en">transfer</span></span><span class="chip" title="pretext:local_official"><span lang="ko">주민센터·세무서 사칭</span><span lang="en">local official</span></span><span class="chip" title="pretext:proxy_purchase"><span lang="ko">proxy purchase</span><span lang="en">proxy purchase</span></span><span class="chip" title="target:small_business"><span lang="ko">소상공인</span><span lang="en">small business</span></span></div></td></tr><tr><td class="num">2026-07-22</td><td>FSS</td><td><a href="https://spot.wooribank.com/pot/Dream?withyou=CQCCS0057">Phone-rental loan trap plus eSIM fraud</a><div><span class="chip" title="pretext:loan"><span lang="ko">대출 빙자</span><span lang="en">loan offer</span></span><span class="chip" title="target:low_credit"><span lang="ko">저신용자</span><span lang="en">low-credit borrowers</span></span><span class="chip" title="tool:esim_swap"><span lang="ko">eSIM 탈취</span><span lang="en">eSIM takeover</span></span></div></td></tr><tr><td class="num">2026-04-21</td><td>FSS</td><td><a href="https://www.kbmaeil.com/article/20260421500091">Virtual accounts abused for loan/investment scam cash-out</a><div><span class="chip" title="money:virtual_account"><span lang="ko">가상계좌</span><span lang="en">virtual account</span></span><span class="chip" title="pretext:investment"><span lang="ko">투자</span><span lang="en">investment</span></span><span class="chip" title="pretext:loan"><span lang="ko">대출 빙자</span><span lang="en">loan offer</span></span><span class="chip" title="target:general"><span lang="ko">일반</span><span lang="en">general public</span></span></div></td></tr></tbody></table>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <h2><span lang="ko">분기별 공식 경보</span><span lang="en">Official alerts per quarter</span></h2>
+  <div class="small"><span lang="ko">막대 위에 마우스를 올리면 새로 등장한 요소 수도 보입니다</span><span lang="en">Hover a bar for the number of new parts that quarter</span></div>
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="qc-t" class="chart"><title id="qc-t">Official scam alerts per quarter</title><line class="grid" x1="32" x2="636" y1="192.0" y2="192.0"/><text class="tick" x="26" y="196.0" text-anchor="end">0</text><line class="grid" x1="32" x2="636" y1="147.0" y2="147.0"/><text class="tick" x="26" y="151.0" text-anchor="end">2</text><line class="grid" x1="32" x2="636" y1="102.0" y2="102.0"/><text class="tick" x="26" y="106.0" text-anchor="end">4</text><line class="grid" x1="32" x2="636" y1="57.0" y2="57.0"/><text class="tick" x="26" y="61.0" text-anchor="end">6</text><line class="grid" x1="32" x2="636" y1="12.0" y2="12.0"/><text class="tick" x="26" y="16.0" text-anchor="end">8</text><rect class="hit" x="32.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2024 Q1: 공식 경보 3건, 새 요소 4개&quot;, &quot;en&quot;: &quot;2024 Q1: 3 official alerts, 4 new parts&quot;}' tabindex="0"/><path class="bar" d="M33.0,192.0 V128.5 Q33.0,124.5 37.0,124.5 H77.0 Q81.0,124.5 81.0,128.5 V192.0 Z"/><text class="tick" x="57.0" y="212" text-anchor="middle">2024Q1</text><rect class="hit" x="82.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2024 Q2: 공식 경보 1건, 새 요소 0개&quot;, &quot;en&quot;: &quot;2024 Q2: 1 official alerts, 0 new parts&quot;}' tabindex="0"/><path class="bar" d="M83.0,192.0 V173.5 Q83.0,169.5 87.0,169.5 H127.0 Q131.0,169.5 131.0,173.5 V192.0 Z"/><rect class="hit" x="132.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2024 Q3: 공식 경보 2건, 새 요소 1개&quot;, &quot;en&quot;: &quot;2024 Q3: 2 official alerts, 1 new parts&quot;}' tabindex="0"/><path class="bar" d="M133.0,192.0 V151.0 Q133.0,147.0 137.0,147.0 H177.0 Q181.0,147.0 181.0,151.0 V192.0 Z"/><text class="tick" x="157.0" y="212" text-anchor="middle">2024Q3</text><rect class="hit" x="182.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2024 Q4: 공식 경보 4건, 새 요소 7개&quot;, &quot;en&quot;: &quot;2024 Q4: 4 official alerts, 7 new parts&quot;}' tabindex="0"/><path class="bar" d="M183.0,192.0 V106.0 Q183.0,102.0 187.0,102.0 H227.0 Q231.0,102.0 231.0,106.0 V192.0 Z"/><rect class="hit" x="232.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2025 Q1: 공식 경보 1건, 새 요소 1개&quot;, &quot;en&quot;: &quot;2025 Q1: 1 official alerts, 1 new parts&quot;}' tabindex="0"/><path class="bar" d="M233.0,192.0 V173.5 Q233.0,169.5 237.0,169.5 H277.0 Q281.0,169.5 281.0,173.5 V192.0 Z"/><text class="tick" x="257.0" y="212" text-anchor="middle">2025Q1</text><rect class="hit" x="282.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2025 Q2: 공식 경보 0건, 새 요소 0개&quot;, &quot;en&quot;: &quot;2025 Q2: 0 official alerts, 0 new parts&quot;}' tabindex="0"/><rect class="hit" x="332.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2025 Q3: 공식 경보 7건, 새 요소 7개&quot;, &quot;en&quot;: &quot;2025 Q3: 7 official alerts, 7 new parts&quot;}' tabindex="0"/><path class="bar" d="M333.0,192.0 V38.5 Q333.0,34.5 337.0,34.5 H377.0 Q381.0,34.5 381.0,38.5 V192.0 Z"/><text class="tick" x="357.0" y="212" text-anchor="middle">2025Q3</text><rect class="hit" x="382.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2025 Q4: 공식 경보 1건, 새 요소 1개&quot;, &quot;en&quot;: &quot;2025 Q4: 1 official alerts, 1 new parts&quot;}' tabindex="0"/><path class="bar" d="M383.0,192.0 V173.5 Q383.0,169.5 387.0,169.5 H427.0 Q431.0,169.5 431.0,173.5 V192.0 Z"/><rect class="hit" x="432.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2026 Q1: 공식 경보 4건, 새 요소 4개&quot;, &quot;en&quot;: &quot;2026 Q1: 4 official alerts, 4 new parts&quot;}' tabindex="0"/><path class="bar" d="M433.0,192.0 V106.0 Q433.0,102.0 437.0,102.0 H477.0 Q481.0,102.0 481.0,106.0 V192.0 Z"/><text class="tick" x="457.0" y="212" text-anchor="middle">2026Q1</text><rect class="hit" x="482.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2026 Q2: 공식 경보 1건, 새 요소 1개&quot;, &quot;en&quot;: &quot;2026 Q2: 1 official alerts, 1 new parts&quot;}' tabindex="0"/><path class="bar" d="M483.0,192.0 V173.5 Q483.0,169.5 487.0,169.5 H527.0 Q531.0,169.5 531.0,173.5 V192.0 Z"/><rect class="hit" x="532.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2026 Q3: 공식 경보 5건, 새 요소 3개&quot;, &quot;en&quot;: &quot;2026 Q3: 5 official alerts, 3 new parts&quot;}' tabindex="0"/><path class="bar" d="M533.0,192.0 V83.5 Q533.0,79.5 537.0,79.5 H577.0 Q581.0,79.5 581.0,83.5 V192.0 Z"/><text class="tick" x="557.0" y="212" text-anchor="middle">2026Q3</text><rect class="hit" x="582.0" y="12" width="50.0" height="180" data-tip='{&quot;ko&quot;: &quot;2026 Q4: 공식 경보 6건, 새 요소 0개&quot;, &quot;en&quot;: &quot;2026 Q4: 6 official alerts, 0 new parts&quot;}' tabindex="0"/><path class="bar" d="M583.0,192.0 V61.0 Q583.0,57.0 587.0,57.0 H627.0 Q631.0,57.0 631.0,61.0 V192.0 Z"/><line class="axis" x1="32" x2="636" y1="192" y2="192"/></svg>
+  <details><summary><span lang="ko">표로 보기</span><span lang="en">Show as table</span></summary><table><thead><tr><th>Quarter</th><th>Alerts</th><th>New parts</th></tr></thead><tbody><tr><td>2024 Q1</td><td>3</td><td>4</td></tr><tr><td>2024 Q2</td><td>1</td><td>0</td></tr><tr><td>2024 Q3</td><td>2</td><td>1</td></tr><tr><td>2024 Q4</td><td>4</td><td>7</td></tr><tr><td>2025 Q1</td><td>1</td><td>1</td></tr><tr><td>2025 Q2</td><td>0</td><td>0</td></tr><tr><td>2025 Q3</td><td>7</td><td>7</td></tr><tr><td>2025 Q4</td><td>1</td><td>1</td></tr><tr><td>2026 Q1</td><td>4</td><td>4</td></tr><tr><td>2026 Q2</td><td>1</td><td>1</td></tr><tr><td>2026 Q3</td><td>5</td><td>3</td></tr><tr><td>2026 Q4</td><td>6</td><td>0</td></tr></tbody></table></details>
+</section>
+<section class="card">
+  <h2><span lang="ko">확률은 믿을 만한가?</span><span lang="en">Can you trust the probabilities?</span></h2>
+  <div class="small"><span lang="ko">과거 예측 114건: 점이 대각선에 가까울수록 정확합니다. Brier 0.1461 (항상 같은 확률: 0.1712)</span><span lang="en">114 past predictions: the closer to the diagonal, the more honest. Brier 0.1461 (same-number-every-time: 0.1712)</span></div>
+  <svg viewBox="0 0 370 300" role="img" aria-labelledby="cc-t" class="chart square"><title id="cc-t">Calibration: stated probability vs observed frequency</title><line class="grid" x1="54" x2="358" y1="264.0" y2="264.0"/><text class="tick" x="48" y="268.0" text-anchor="end">0%</text><text class="tick" x="54.0" y="280" text-anchor="middle">0%</text><line class="grid" x1="54" x2="358" y1="201.0" y2="201.0"/><text class="tick" x="48" y="205.0" text-anchor="end">25%</text><text class="tick" x="130.0" y="280" text-anchor="middle">25%</text><line class="grid" x1="54" x2="358" y1="138.0" y2="138.0"/><text class="tick" x="48" y="142.0" text-anchor="end">50%</text><text class="tick" x="206.0" y="280" text-anchor="middle">50%</text><line class="grid" x1="54" x2="358" y1="75.0" y2="75.0"/><text class="tick" x="48" y="79.0" text-anchor="end">75%</text><text class="tick" x="282.0" y="280" text-anchor="middle">75%</text><line class="grid" x1="54" x2="358" y1="12.0" y2="12.0"/><text class="tick" x="48" y="16.0" text-anchor="end">100%</text><text class="tick" x="358.0" y="280" text-anchor="middle">100%</text><line class="ref" x1="54" y1="264" x2="358" y2="12"/><text class="tick" x="348.9" y="29.6" text-anchor="end"><tspan lang="ko">완벽한 보정</tspan><tspan lang="en">perfect calibration</tspan></text><circle class="dot" cx="71.6" cy="235.0" r="8.8"/><circle class="hit" cx="71.6" cy="235.0" r="16.8" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 6% \u2192 \uc2e4\uc81c 12% (n=52)&quot;, &quot;en&quot;: &quot;said 6% \u2192 happened 12% (n=52)&quot;}' tabindex="0"/><circle class="dot" cx="102.3" cy="226.2" r="7.0"/><circle class="hit" cx="102.3" cy="226.2" r="15.0" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 16% \u2192 \uc2e4\uc81c 15% (n=20)&quot;, &quot;en&quot;: &quot;said 16% \u2192 happened 15% (n=20)&quot;}' tabindex="0"/><circle class="dot" cx="124.8" cy="224.2" r="6.9"/><circle class="hit" cx="124.8" cy="224.2" r="14.9" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 23% \u2192 \uc2e4\uc81c 16% (n=19)&quot;, &quot;en&quot;: &quot;said 23% \u2192 happened 16% (n=19)&quot;}' tabindex="0"/><circle class="dot" cx="149.8" cy="147.6" r="6.4"/><circle class="hit" cx="149.8" cy="147.6" r="14.4" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 32% \u2192 \uc2e4\uc81c 46% (n=13)&quot;, &quot;en&quot;: &quot;said 32% \u2192 happened 46% (n=13)&quot;}' tabindex="0"/><circle class="dot" cx="264.1" cy="12.0" r="5.2"/><circle class="hit" cx="264.1" cy="12.0" r="13.2" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 69% \u2192 \uc2e4\uc81c 100% (n=3)&quot;, &quot;en&quot;: &quot;said 69% \u2192 happened 100% (n=3)&quot;}' tabindex="0"/><circle class="dot" cx="283.5" cy="120.1" r="5.8"/><circle class="hit" cx="283.5" cy="120.1" r="13.8" data-tip='{&quot;ko&quot;: &quot;\uc608\uce21 76% \u2192 \uc2e4\uc81c 57% (n=7)&quot;, &quot;en&quot;: &quot;said 76% \u2192 happened 57% (n=7)&quot;}' tabindex="0"/><text class="axis-title" x="206.0" y="296" text-anchor="middle"><tspan lang="ko">모델이 말한 확률</tspan><tspan lang="en">what the model said</tspan></text><text class="axis-title" transform="translate(11,138.0) rotate(-90)" text-anchor="middle"><tspan lang="ko">실제 발생 비율</tspan><tspan lang="en">what happened</tspan></text></svg>
+  <details><summary><span lang="ko">표로 보기</span><span lang="en">Show as table</span></summary><table><thead><tr><th>Bin</th><th>n</th><th>Said</th><th>Happened</th></tr></thead><tbody><tr><td>0.0-0.1</td><td>52</td><td>0.06</td><td>0.12</td></tr><tr><td>0.1-0.2</td><td>20</td><td>0.16</td><td>0.15</td></tr><tr><td>0.2-0.3</td><td>19</td><td>0.23</td><td>0.16</td></tr><tr><td>0.3-0.4</td><td>13</td><td>0.32</td><td>0.46</td></tr><tr><td>0.6-0.7</td><td>3</td><td>0.69</td><td>1.00</td></tr><tr><td>0.7-0.8</td><td>7</td><td>0.76</td><td>0.57</td></tr></tbody></table></details>
+</section>
+</div>
+
+<section class="card">
+  <h2><span lang="ko">백테스트 성적 (2024~2026)</span><span lang="en">Backtest track record (2024–2026)</span></h2>
+  <div class="small"><span lang="ko">매월 그 시점까지의 정보만으로 예측하고, 이후 6개월간의 공식 경보로 채점했습니다</span><span lang="en">Each month the model saw only earlier data, then was scored on the next 6 months of official alerts</span></div>
+  <table><thead><tr><th></th><th><span lang="ko">신종 요소 사전 포착</span><span lang="en">New techniques flagged early</span></th><th><span lang="ko">감시 목록 적중률 (상위 10)</span><span lang="en">Watch-list precision (top 10)</span></th></tr></thead><tbody>
+  <tr><td><b>ScamCast</b></td><td class="num"><b>23%</b></td><td class="num">24%</td></tr>
+  <tr><td><span lang="ko">무작위 (같은 교체 속도)</span><span lang="en">Random (same list turnover)</span></td><td class="num">12%</td><td class="num">24%</td></tr>
+  <tr><td><span lang="ko">최근 빈도순 (모멘텀)</span><span lang="en">Most frequent recently (momentum)</span></td><td class="num">0%</td><td class="num">49%</td></tr>
+  </tbody></table>
+  <div class="callout"><span lang="ko">모멘텀은 &#x27;다시 나올 것&#x27;을 잘 맞히지만 새로운 수법은 하나도 예측하지 못합니다. ScamCast의 가치는 새로운 수법을 미리 보는 데 있습니다. 사전에 포착한 요소:</span><span lang="en">Momentum is good at &#x27;it will come back&#x27; but never names anything new. ScamCast&#x27;s value is seeing new techniques early. Flagged before their first official alert:</span></div>
+  <ul class="wl"><li><span class="chip" title="control:victim_calls"><span lang="ko">피해자가 직접 전화</span><span lang="en">victim calls back</span></span> <span class='small'>A11</span></li><li><span class="chip" title="control:self_confinement"><span lang="ko">셀프 감금</span><span lang="en">self-confinement</span></span> <span class='small'>A14</span></li><li><span class="chip" title="pretext:incident_compensation"><span lang="ko">유출·사고 보상</span><span lang="en">breach compensation</span></span> <span class='small'>A20</span></li><li><span class="chip" title="money:gold"><span lang="ko">금</span><span lang="en">gold</span></span> <span class='small'>A22</span></li><li><span class="chip" title="tool:esim_swap"><span lang="ko">eSIM 탈취</span><span lang="en">eSIM takeover</span></span> <span class='small'>A26</span></li><li><span class="chip" title="money:gift_card"><span lang="ko">상품권</span><span lang="en">gift cards</span></span> <span class='small'>A27</span></li></ul>
+</section>
+
+<section class="card">
+  <h2><span lang="ko">방법과 한계</span><span lang="en">Method and limits</span></h2>
+  <p><span lang="ko">모든 경보를 6개 차원(미끼·경로·도구·통제·자금·대상)으로 분해합니다. 세 가지 규칙이 다음 수법을 제안합니다: 사건(지원금·유출·장애), 대체(규제가 막은 경로의 우회로), 해외 유입. 규칙별 신뢰도는 마감된 과거 예측으로 매달 다시 학습합니다.</span><span lang="en">Every alert is broken into six dimensions (lure, channel, tool, control, money, target). Rules propose what comes next: events (payouts, breaches, outages), displacement (bypasses around new countermeasures) and imports from abroad. Each rule&#x27;s reliability is re-learned monthly from predictions whose window has closed.</span></p><ul><li><span lang="ko">작성자가 2024~2026년 결과를 알고 규칙을 만들었기 때문에 백테스트는 낙관적일 수 있습니다. 고정된 미래 예측이 진짜 시험입니다.</span><span lang="en">The rules were written by someone who knew the 2024–2026 outcomes, so the backtest may be optimistic. The frozen forward forecast is the real test.</span></li><li><span lang="ko">표본이 작습니다(경보 약 30건). 고확률 구간은 아직 검증 데이터가 적습니다.</span><span lang="en">Small sample (about 30 alerts). The high-probability bins still have little data.</span></li><li><span lang="ko">이 사이트는 특정 번호·계좌·개인을 다루지 않으며, 수법 설명은 예방 수준으로만 씁니다.</span><span lang="en">No phone numbers, accounts or individuals. Techniques are described only at warning level.</span></li></ul>
+</section>
+
+<footer><span lang="ko">피해가 의심되면 즉시 112 또는 금융회사에 지급정지를 요청하세요. 개인 연구 프로젝트이며 공식 기관과 무관합니다.</span><span lang="en">If you think you&#x27;ve been scammed, call 112 or your bank right away to freeze the transfer. Personal research project, not affiliated with any agency.</span></footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+(function(){
+  var root=document.documentElement, tip=document.getElementById('tip');
+  function setLang(l){root.dataset.lang=l;root.lang=l;document.getElementById('lang').textContent=l==='ko'?'English':'한국어';
+    try{localStorage.setItem('sc-lang',l)}catch(e){}}
+  try{var s=localStorage.getItem('sc-lang');if(s)setLang(s);else if(!/^ko/.test(navigator.language||''))setLang('en')}catch(e){}
+  document.getElementById('lang').onclick=function(){setLang(root.dataset.lang==='ko'?'en':'ko')};
+  document.getElementById('theme').onclick=function(){
+    var dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark'};
+  function show(el,x,y){var d=JSON.parse(el.getAttribute('data-tip'));tip.textContent=d[root.dataset.lang]||d.en;
+    tip.style.display='block';tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(y+14)+'px'}
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.addEventListener('pointermove',function(e){show(el,e.clientX,e.clientY)});
+    el.addEventListener('pointerleave',function(){tip.style.display='none'});
+    el.addEventListener('focus',function(){var r=el.getBoundingClientRect();show(el,r.left,r.top)});
+    el.addEventListener('blur',function(){tip.style.display='none'});
+  });
+})();
+</script>
+</body></html>
