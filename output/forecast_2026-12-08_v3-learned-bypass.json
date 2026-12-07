@@ -1,0 +1,220 @@
+{
+ "issued": "2026-12-08",
+ "data_through": "2026-12-07",
+ "window": [
+  "2026-12-08",
+  "2027-06-30"
+ ],
+ "hit_rule": "an official alert (FSS/FSC/Police/KISA/MSIT) dated inside the window whose parts include ALL requires_parts",
+ "disabled_rules": [
+  "recombination"
+ ],
+ "version": "v3-learned-bypass",
+ "calibration": {
+  "a": -0.131,
+  "b": 0.725,
+  "fitted_on": 115
+ },
+ "priors_used": {
+  "event": 0.685,
+  "substitution": 0.277,
+  "import": 0.114,
+  "recombination": 0.06
+ },
+ "anticipation_list": [
+  {
+   "rank": 1,
+   "requires_parts": [
+    "pretext:incident_compensation"
+   ],
+   "probability": 0.714,
+   "probability_raw": 0.809,
+   "new_to_korea": false,
+   "rules": [
+    "event"
+   ],
+   "why": [
+    "Data leaks at several financial firms; date approximate (2026-09-25)"
+   ],
+   "warning": "'Compensation' or 'special loan' offers that mention a data leak or outage."
+  },
+  {
+   "rank": 2,
+   "requires_parts": [
+    "money:gift_card"
+   ],
+   "probability": 0.422,
+   "probability_raw": 0.437,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": "Being asked to buy gift cards, or to lend a bank card 'to build purchase history'."
+  },
+  {
+   "rank": 3,
+   "requires_parts": [
+    "money:cash_handoff"
+   ],
+   "probability": 0.41,
+   "probability_raw": 0.421,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": "Anyone sent to collect cash from you in person."
+  },
+  {
+   "rank": 4,
+   "requires_parts": [
+    "control:secrecy"
+   ],
+   "probability": 0.382,
+   "probability_raw": 0.381,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": ""
+  },
+  {
+   "rank": 5,
+   "requires_parts": [
+    "money:mule_account"
+   ],
+   "probability": 0.382,
+   "probability_raw": 0.381,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": ""
+  },
+  {
+   "rank": 6,
+   "requires_parts": [
+    "tool:esim_swap"
+   ],
+   "probability": 0.429,
+   "probability_raw": 0.447,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": "Unexpected SIM/eSIM change notices, or loss of mobile signal followed by account alerts."
+  },
+  {
+   "rank": 7,
+   "requires_parts": [
+    "control:victim_calls"
+   ],
+   "probability": 0.346,
+   "probability_raw": 0.332,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": "A message or caller who gives you a number to call 'to confirm'. Use the official number you look up yourself."
+  },
+  {
+   "rank": 8,
+   "requires_parts": [
+    "money:crypto_atm"
+   ],
+   "probability": 0.32,
+   "probability_raw": 0.298,
+   "new_to_korea": true,
+   "rules": [
+    "import",
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails",
+    "documented abroad since 2022-01: Victims told to pay through crypto ATMs"
+   ],
+   "warning": "Being told to pay through a crypto kiosk/ATM."
+  },
+  {
+   "rank": 9,
+   "requires_parts": [
+    "channel:email"
+   ],
+   "probability": 0.359,
+   "probability_raw": 0.35,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails; C04 hardens phone_identity; C05 hardens phone_identity"
+   ],
+   "warning": "Emails about debts, compensation or refunds that ask for a reply, coin or a click."
+  },
+  {
+   "rank": 10,
+   "requires_parts": [
+    "money:virtual_account"
+   ],
+   "probability": 0.278,
+   "probability_raw": 0.243,
+   "new_to_korea": false,
+   "rules": [
+    "substitution"
+   ],
+   "why": [
+    "C03 hardens bank_rails"
+   ],
+   "warning": "Being asked to pay into a virtual account in a different name from the lender/seller."
+  }
+ ],
+ "recurring_list_momentum": [
+  [
+   "target:general"
+  ],
+  [
+   "pretext:investment"
+  ],
+  [
+   "target:investors"
+  ],
+  [
+   "pretext:incident_compensation"
+  ],
+  [
+   "pretext:loan"
+  ],
+  [
+   "tool:fake_site"
+  ],
+  [
+   "money:transfer"
+  ],
+  [
+   "channel:sms"
+  ],
+  [
+   "money:crypto"
+  ],
+  [
+   "target:low_credit"
+  ]
+ ]
+}

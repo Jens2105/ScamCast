@@ -282,6 +282,34 @@ To handle it: `git pull`, then `python3 scamcast/review.py list`, accept or reje
 
 Preview without changing anything: `python3 scamcast/autoreview.py --dry-run`
 
+
+## Learned bypass table (step 4)
+
+The substitution rule no longer depends only on a hand-written list of "if X is blocked, criminals move to Y". `learn_bypass()` in `scamcast/model.py` learns those routes from the data.
+
+1. For each countermeasure, it compares official alerts in the 12 months **before** and **after** (never past the forecast date).
+2. **Difference-in-differences:** a part counts as a substitute only if its share of alerts rose **more than parts in general** after that countermeasure. New parts appear all the time, with or without a crackdown.
+3. Each rise is a success and each non-rise a failure, updating a **Beta prior**:
+   - routes on the expert list start at 0.67
+   - routes the data has to discover start at 0.2, and need a posterior ≥ 0.45 from at least 2 countermeasures before they're used
+4. The learned weight scales the substitution likelihood ratio, so a route the data keeps confirming ranks higher and one it never confirms fades.
+
+**Result (backtest, recombination off, same settings otherwise):**
+
+| Bypass table | Precision@10 | New techniques caught early | Brier |
+|---|---|---|---|
+| Hand-written | 0.266 | 9 / 26 | 0.150 |
+| Learned | 0.269 | 9 / 26 | 0.151 |
+
+There's no meaningful difference yet. That's expected: there are only 5 countermeasures, and most fall in the same 12 months, so their effects overlap.
+- The value is that the table now **updates itself** as the daily feed adds alerts and countermeasures.
+- It can surface routes nobody wrote down. It has already found gift cards, cash pickups and mule-account recruitment rising after phone-identity controls.
+- Treat those discoveries as hypotheses. With overlapping countermeasures, a general 2026 trend can look like a response to one specific crackdown.
+
+From forecast v3 on, the substitution routes come from the learned table. The public page shows the current table under **"Where criminals moved after each crackdown"**.
+
+Add new countermeasures to `data/countermeasures.csv` as they're announced (date, control points, source). That is what the table learns from.
+
 ---
 
 Built with AI-assisted development (Claude).

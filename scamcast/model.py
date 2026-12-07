@@ -150,7 +150,75 @@ def seen_parts(alerts, cutoff):
     return {p for a in alerts if a["date"] < cutoff for p in a["parts"]}
 
 
-def generate(cutoff, alerts, events, cms, foreign):
+# ---------------------------------------------------------------- learned bypass table
+LEARN_WINDOW = 365          # days compared before and after each countermeasure
+LEARN_MIN_AFTER = 90        # need at least this much "after" data to judge
+PRIOR_IN_TABLE = (2.0, 1.0)   # Beta prior for a substitute on the hand-written list (mean 0.67)
+PRIOR_NEW = (0.5, 2.0)        # Beta prior for a substitute the data has to discover (mean 0.2)
+INCLUDE_AT = 0.45           # posterior mean needed to use a discovered substitute
+MIN_CHECKS_NEW = 2          # ...and at least this many countermeasures checked
+LEARN_DIMS = ("money:", "tool:", "control:", "channel:")
+
+
+def learn_bypass(cutoff, alerts, cms, foreign):
+    """Learn which parts really rise after each control point is hardened.
+
+    For every countermeasure whose effect can be observed before `cutoff`, compare
+    the share of official alerts containing each part in the year before vs the
+    period after (up to a year, never past the cutoff). A rise counts as one
+    success for (control point, part), no rise as one failure. Successes and
+    failures update a Beta prior: strong for the hand-written list, weak for
+    parts the data has to discover. Returns {point: {part: stats}}.
+    """
+    real = [a for a in alerts if not a["seed"] and a["date"] < cutoff]
+    available = {p for a in alerts if a["date"] < cutoff for p in a["parts"]}
+    available |= {f["part"] for f in foreign if f["first_seen_abroad"] < cutoff}
+    cand = sorted(p for p in available if p.startswith(LEARN_DIMS))
+    ev = defaultdict(lambda: [0, 0])          # (point, part) -> [successes, trials]
+    for c in cms:
+        end = min(c["date"] + dt.timedelta(days=LEARN_WINDOW), cutoff)
+        if (end - c["date"]).days < LEARN_MIN_AFTER:
+            continue
+        before = [a for a in real if 0 < (c["date"] - a["date"]).days <= LEARN_WINDOW]
+        after = [a for a in real if c["date"] <= a["date"] < end]
+        if not before or not after:
+            continue
+        # Difference-in-differences: a part only counts as a substitute if it rose MORE
+        # than parts in general did after this countermeasure (new parts keep appearing
+        # all the time, with or without a countermeasure).
+        delta = {}
+        for part in cand:
+            nb = sum(part in a["parts"] for a in before)
+            na = sum(part in a["parts"] for a in after)
+            delta[part] = (na / len(after) - nb / len(before), nb + na)
+        typical = sum(d for d, _ in delta.values()) / len(delta)
+        for part, (d, n) in delta.items():
+            if n == 0:
+                continue                          # no evidence either way
+            rose = d > typical + 0.05
+            for point in c["points"]:
+                ev[(point, part)][0] += rose
+                ev[(point, part)][1] += 1
+    table = {}
+    for point in set(BYPASS) | {pt for pt, _ in ev}:
+        row = {}
+        for part in set(BYPASS.get(point, [])) | {pp for (pt, pp) in ev if pt == point}:
+            a0, b0 = PRIOR_IN_TABLE if part in BYPASS.get(point, []) else PRIOR_NEW
+            k, n = ev.get((point, part), (0, 0))
+            mean = (a0 + k) / (a0 + b0 + n)
+            row[part] = {"mean": round(mean, 3), "rises": k, "checks": n,
+                         "hand": part in BYPASS.get(point, [])}
+        table[point] = row
+    return table
+
+
+def bypass_lr(stats):
+    """Likelihood ratio from the learned weight, scaled so the hand-list prior gives 1.0."""
+    prior = PRIOR_IN_TABLE[0] / sum(PRIOR_IN_TABLE)
+    return stats["mean"] / prior
+
+
+def generate(cutoff, alerts, events, cms, foreign, learned=None):
     """All proposals using only information available before `cutoff`."""
     past = [a for a in alerts if a["date"] < cutoff]
     seen = {p for a in past for p in a["parts"]}
@@ -176,12 +244,20 @@ def generate(cutoff, alerts, events, cms, foreign):
         if age < 0 or age > SUBST_VALID_DAYS:
             continue
         for point in c["points"]:
-            for part in BYPASS.get(point, []):
+            if learned is None:
+                routes = {p: None for p in BYPASS.get(point, [])}
+            else:
+                routes = {p: st for p, st in learned.get(point, {}).items()
+                          if st["hand"] or (st["mean"] >= INCLUDE_AT and st["checks"] >= MIN_CHECKS_NEW)}
+            for part, st in routes.items():
                 if part in available:
-                    bypass_hits[part].append((c, point, age))
+                    bypass_hits[part].append((c, point, age, st))
     for part, hits in bypass_hits.items():
         newest = min(h[2] for h in hits)
         lrs = [fresh_lr(newest), 1.3 ** (len({h[0]['id'] for h in hits}) - 1)]
+        learned_st = [h[3] for h in hits if h[3] is not None]
+        if learned_st:
+            lrs.append(max(bypass_lr(st) for st in learned_st))
         if part not in seen:
             lrs.append(1.2)  # a bypass not yet used in Korea is where the new move would be
         trig = ",".join(sorted({h[0]["id"] for h in hits}))
@@ -274,8 +350,9 @@ class Learner:
         return {r: (PRIOR0[r] * PSEUDO + hits[r]) / (PSEUDO + n[r]) for r in PRIOR0}, hits, n
 
 
-def forecast(cutoff, alerts, events, cms, foreign, learner=None, disabled=()):
-    props = [p for p in generate(cutoff, alerts, events, cms, foreign) if p.rule not in disabled]
+def forecast(cutoff, alerts, events, cms, foreign, learner=None, disabled=(), learn_bypass_table=False):
+    learned = learn_bypass(cutoff, alerts, cms, foreign) if learn_bypass_table else None
+    props = [p for p in generate(cutoff, alerts, events, cms, foreign, learned) if p.rule not in disabled]
     priors = learner.priors(cutoff, alerts)[0] if learner else dict(PRIOR0)
     ranked = score(props, priors)
     if learner:

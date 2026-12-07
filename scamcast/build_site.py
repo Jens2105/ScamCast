@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scamcast.model import load_data  # noqa: E402
+from scamcast.model import INCLUDE_AT, MIN_CHECKS_NEW, learn_bypass, load_data  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "index.html")
@@ -63,9 +63,17 @@ PART_NAMES = {  # part -> (ko, en)
     "target:low_credit": ("저신용자", "low-credit borrowers"), "target:job_seekers": ("구직자", "job seekers"),
     "target:parents": ("부모", "parents"), "target:public_servants": ("공무원", "public servants"),
 }
+WARN_EN_EXTRA = {   # used when a frozen forecast has no warning text for a part
+    "control:secrecy": "Being told not to tell family, the bank or the police. That demand alone means it's a scam.",
+    "money:mule_account": "Offers to rent, buy or 'borrow' your bank account or debit card, even for a loan or a side job.",
+    "money:virtual_account": "Being asked to pay into a virtual account in a different name from the lender/seller.",
+}
 WARN_KO = {
-    "money:gold": "금을 사라는 요구, 또는 금을 팔 때 제3자 명의 계좌로 대금이 들어오는 경우.",
+    "control:secrecy": "가족·은행·경찰에게 알리지 말라는 요구. 그 말 자체가 사기 신호입니다.",
+    "money:mule_account": "대출·부업을 이유로 통장이나 체크카드를 빌려달라·팔라는 제안.",
+    "money:virtual_account": "판매자·대출업체와 다른 명의의 가상계좌로 입금하라는 요구.",
     "money:gift_card": "상품권 구매를 요구하거나 '구매 실적'을 위해 카드를 빌려달라는 경우.",
+    "money:gold": "금을 사라는 요구, 또는 금을 팔 때 제3자 명의 계좌로 대금이 들어오는 경우.",
     "money:crypto_atm": "가상자산 ATM·키오스크로 돈을 보내라는 요구.",
     "money:crypto": "'기관'이 예금을 가상자산으로 옮기라고 하는 경우.",
     "money:cash_handoff": "현금을 직접 받으러 오는 사람.",
@@ -107,8 +115,7 @@ def chips(parts):
 # ---------------------------------------------------------------- data
 def newest_forecast():
     files = sorted(glob.glob(os.path.join(ROOT, "output", "forecast_*.json")))
-    v2 = [f for f in files if "calibrated" in f]
-    path = (v2 or files)[-1]
+    path = files[-1]   # newest date; for the same date the highest version (v1 < v2 < v3)
     with open(path, encoding="utf-8") as f:
         return json.load(f), os.path.basename(path)
 
@@ -215,10 +222,39 @@ def calibration_chart(cal):
     return "".join(svg), table
 
 
+POINT_NAMES = {
+    "bank_rails": ("은행 계좌 통제", "Bank-account controls"),
+    "phone_identity": ("휴대폰 명의·번호 통제", "Phone identity controls"),
+    "sms_channel": ("문자 차단", "SMS blocking"),
+    "app_install": ("악성앱 차단", "Malicious-app blocking"),
+}
+
+
+def bypass_section(alerts, cms, foreign, today):
+    table = learn_bypass(today, alerts, cms, foreign)
+    blocks = []
+    for point in ("bank_rails", "phone_identity", "sms_channel", "app_install"):
+        rows = [(p, st) for p, st in table.get(point, {}).items()
+                if st["hand"] or (st["mean"] >= INCLUDE_AT and st["checks"] >= MIN_CHECKS_NEW)]
+        rows.sort(key=lambda x: -x[1]["mean"])
+        lis = []
+        for part, st in rows[:6]:
+            ko, en = label(part)
+            tag = "" if st["hand"] else ('<span class="new">' + bi("데이터가 발견", "found by data") + "</span>")
+            ev = bi(f"규제 {st['checks']}건 중 {st['rises']}건 후 증가", f"rose after {st['rises']} of {st['checks']} countermeasures") \
+                if st["checks"] else bi("아직 증거 없음 (사전 지식)", "no evidence yet (prior only)")
+            lis.append(f'<li class="bp"><span class="chip">{bi(ko, en)}</span>{tag}'
+                       f'<div class="prob"><div class="track"><div class="fill" style="width:{st["mean"] * 100:.0f}%"></div></div>'
+                       f'<span class="pv">{st["mean"]:.2f}</span></div><div class="small">{ev}</div></li>')
+        ko, en = POINT_NAMES[point]
+        blocks.append(f'<div><h3>{bi(ko, en)} →</h3><ul class="wl">{"".join(lis)}</ul></div>')
+    return '<div class="bpgrid">' + "".join(blocks) + "</div>"
+
+
 # ---------------------------------------------------------------- page
 def build(today=None):
     today = today or dt.date.today()
-    alerts, *_ = load_data()
+    alerts, _events, cms, foreign = load_data()
     fc, fc_name = newest_forecast()
     bt, cal = load_json("backtest.json"), load_json("calibration.json")
     rows, start, end = forecast_status(fc, alerts, today)
@@ -234,7 +270,7 @@ def build(today=None):
     watch = []
     for it, state, hit in rows:
         p = it["probability"]
-        warn_en = it.get("warning", "")
+        warn_en = it.get("warning", "") or " ".join(WARN_EN_EXTRA.get(x, "") for x in it["requires_parts"]).strip()
         warn_ko = " ".join(WARN_KO.get(x, "") for x in it["requires_parts"]).strip() or warn_en
         new = '<span class="new">' + bi("국내 미확인", "new to Korea") + '</span>' if it.get("new_to_korea") else ""
         hit_line = (f'<div class="small">{bi("확인: ", "Confirmed by: ")}<a href="{esc(hit["url"])}">'
@@ -274,7 +310,7 @@ def build(today=None):
         r_model=m["novel_recall"], r_mom=base["momentum"]["novel_recall"], r_rnd=rnd["novel_recall"],
         n_caught=m["novel_parts_caught"], n_novel=m["novel_parts_total"], caught=caught,
         brier_raw=cal["raw"]["brier"], brier_const=cal["constant_rate"]["brier"], ece=cal["raw"]["ece"],
-        n_cal=cal["n_predictions"], qsvg=qsvg, qtable=qtable, csvg=csvg, ctable=ctable,
+        n_cal=cal["n_predictions"], bypass=bypass_section(alerts, cms, foreign, today), qsvg=qsvg, qtable=qtable, csvg=csvg, ctable=ctable,
     )
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
@@ -333,6 +369,8 @@ padding:6px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:no
 .callout{{border-left:3px solid var(--s1);padding:2px 0 2px 12px;margin:10px 0}}
 @media (max-width:600px){{table.alerts td:nth-child(2),table.alerts th:nth-child(2){{display:none}}
 table.alerts td.num{{font-size:12px;white-space:normal;width:64px}} .card{{padding:16px}} .prob,.warn,.watch .small{{margin-left:0}}}}
+.bpgrid{{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:8px}} @media (max-width:760px){{.bpgrid{{grid-template-columns:1fr}}}}
+.bpgrid h3{{font-size:15px;margin:12px 0 0}} .bp{{padding:8px 0;border-top:1px solid var(--grid)}} .bp .prob,.bp .small{{margin-left:0}}
 footer{{margin-top:24px;font-size:13px;color:var(--ink2)}}
 </style>
 </head>
@@ -380,6 +418,12 @@ footer{{margin-top:24px;font-size:13px;color:var(--ink2)}}
   <details><summary>{{15}}</summary><table><thead><tr><th>Bin</th><th>n</th><th>Said</th><th>Happened</th></tr></thead><tbody>{ctable}</tbody></table></details>
 </section>
 </div>
+
+<section class="card">
+  <h2>{{28}}</h2>
+  <div class="small">{{29}}</div>
+  {bypass}
+</section>
 
 <section class="card">
   <h2>{{18}}</h2>
@@ -469,6 +513,11 @@ def _texts(ctx):
              "No phone numbers, accounts or individuals. Techniques are described only at warning level.") + "</li></ul>",
         bi("피해가 의심되면 즉시 112 또는 금융회사에 지급정지를 요청하세요. 개인 연구 프로젝트이며 공식 기관과 무관합니다.",
            "If you think you've been scammed, call 112 or your bank right away to freeze the transfer. Personal research project, not affiliated with any agency."),
+        bi("규제 이후 범죄자는 어디로 옮겨갔나 (학습된 우회 경로)", "Where criminals moved after each crackdown (learned bypass table)"),
+        bi("규제가 시행될 때마다 그 전후 1년의 공식 경보를 비교해, 다른 요소보다 더 늘어난 요소를 우회 경로로 학습합니다. "
+           "처음에는 전문가 목록에서 시작하고, 증거가 쌓일수록 데이터가 결정합니다. 규제 시기가 겹쳐 있어 아직 증거는 약합니다.",
+           "For each countermeasure the model compares official alerts in the year before and after, and learns which parts rose more than parts in general. "
+           "It starts from an expert list and lets the data take over as evidence builds up. Countermeasures overlap in time, so the evidence is still weak."),
     ]
     return t
 

@@ -17,11 +17,13 @@ from scamcast.backtest import FIRST, months  # noqa: E402
 from scamcast.calibrate import Calibrator  # noqa: E402
 from scamcast.model import Learner, forecast, load_data, momentum, seen_parts  # noqa: E402
 
+# Set ISSUED/WINDOW_END to the new dates before freezing the next forecast.
 ISSUED = dt.date(2026, 12, 8)          # model sees alerts dated before this day
 WINDOW_END = dt.date(2027, 6, 30)
 DISABLED = ("recombination",)          # dropped after the backtest; see README
 TOP_K = 10
-VERSION = "v2-calibrated"
+LEARN_BYPASS = True   # from v3 on: substitution routes come from the learned bypass table
+VERSION = "v3-learned-bypass"
 
 # Defensive, warning-level wording only. No scripts, no step-by-step methods.
 WARN = {
@@ -58,9 +60,9 @@ def build():
     alerts, events, cms, foreign = load_data()
     learner, cal = Learner(), Calibrator()
     for c in months(FIRST, ISSUED - dt.timedelta(days=1)):
-        r, _ = forecast(c, alerts, events, cms, foreign, learner, DISABLED)
+        r, _ = forecast(c, alerts, events, cms, foreign, learner, DISABLED, LEARN_BYPASS)
         cal.record(c, r)
-    ranked, priors = forecast(ISSUED, alerts, events, cms, foreign, learner, DISABLED)
+    ranked, priors = forecast(ISSUED, alerts, events, cms, foreign, learner, DISABLED, LEARN_BYPASS)
     cal.fit(ISSUED, alerts)
     seen = seen_parts(alerts, ISSUED)
     items = []

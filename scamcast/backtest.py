@@ -46,14 +46,14 @@ def novel_parts(alerts):
     return {p: a for p, a in first.items() if not a["seed"] and a["date"] >= FIRST}
 
 
-def run(disabled=(), k=K, verbose=False):
+def run(disabled=(), k=K, verbose=False, learn=False):
     alerts, events, cms, foreign = load_data()
     learner = Learner()
     cutoffs = list(months(FIRST, DATA_END))
     lists, precision, brier = {}, [], []
     prec_new, prec_old, churn, prev = [], [], [], set()
     for c in cutoffs:
-        ranked, priors = forecast(c, alerts, events, cms, foreign, learner, disabled)
+        ranked, priors = forecast(c, alerts, events, cms, foreign, learner, disabled, learn)
         lists[c] = ranked
         cur = {x.key for x in ranked[:k]}
         churn.append(len(cur - prev))
@@ -183,6 +183,11 @@ if __name__ == "__main__":
         r = run(disabled=(rule,))
         out["ablation"]["without_" + rule] = {k: r[k] for k in
                                              ("precision_at_k", "novel_recall", "median_lead_days")}
+    comp = {}
+    for name, learn in (("hand_table", False), ("learned_table", True)):
+        r = run(disabled=("recombination",), learn=learn)
+        comp[name] = {k: r[k] for k in ("precision_at_k", "novel_recall", "novel_parts_caught", "brier")}
+    out["bypass_comparison"] = comp
     r20 = run(k=20)
     out["model_k20"] = {k: r20[k] for k in ("precision_at_k", "novel_recall", "median_lead_days")}
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "output", "backtest.json")
@@ -193,3 +198,4 @@ if __name__ == "__main__":
     print("baselines", out["baselines"])
     print("ablation", json.dumps(out["ablation"], indent=1))
     print("k20", out["model_k20"])
+    print("bypass", out["bypass_comparison"])
