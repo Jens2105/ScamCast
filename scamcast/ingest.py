@@ -30,7 +30,7 @@ import urllib.robotparser
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scamcast.lexicon import is_alert, suggest, title_key  # noqa: E402
+from scamcast.lexicon import control_points, is_alert, is_countermeasure, suggest, title_key  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INBOX = os.path.join(ROOT, "data", "inbox.jsonl")
@@ -281,7 +281,9 @@ def run(pages=2, fixture=None, only=None, log=print):
             n_list += len(items)
             for it in items:
                 uid = f"{src['id']}:{it['id']}"
-                if uid in seen or uid in tried or not is_alert(it["title"], src.get("filter") == "loose"):
+                alert = is_alert(it["title"])
+                measure = not alert and is_countermeasure(it["title"])
+                if uid in seen or uid in tried or not (alert or measure):
                     continue
                 tried.add(uid)
                 try:
@@ -303,7 +305,14 @@ def run(pages=2, fixture=None, only=None, log=print):
                     "novelty_lines": novelty_lines(text),
                     "fetched": str(dt.date.today()),
                     "status": "pending",
+                    "kind": "alert" if alert else "countermeasure",
                 })
+                if measure:
+                    title_pts = control_points(it["title"])
+                    body_pts = control_points(text)
+                    new_items[-1]["suggested_points"] = sorted(set(title_pts) | {p for p, w in body_pts.items() if len(w) >= 2})
+                    new_items[-1]["point_evidence"] = {p: w[:4] for p, w in body_pts.items()}
+                    new_items[-1]["title_points"] = sorted(title_pts)
                 tk = title_key(it["title"])
                 if tk in known_titles:   # same alert already queued from another source
                     new_items[-1]["status"] = "duplicate"

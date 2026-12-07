@@ -310,6 +310,21 @@ From forecast v3 on, the substitution routes come from the learned table. The pu
 
 Add new countermeasures to `data/countermeasures.csv` as they're announced (date, control points, source). That is what the table learns from.
 
+
+## Crackdowns are collected automatically too
+
+The learned bypass table needs to know when a route was blocked, so the daily run also watches for crackdown announcements in the same FSC/FSS/police releases.
+- **Detected:** a scam word plus a policy word (시행, 도입, 개정, 의무화, 금지, 차단, 공유…). Results, meetings, education and insurance-fraud notices are excluded.
+- **Mapped to the route it blocks:**
+  - `bank_rails`: accounts, payment stops, FDS
+  - `phone_identity`: phone activation, burner phones, caller-ID spoofing
+  - `sms_channel`: bulk SMS
+  - `app_install`: malicious apps
+- Victim-refund measures are deliberately not mapped, because they don't block anything.
+- **Hybrid, like alerts:** a crackdown whose title names exactly one route is added to `data/countermeasures.csv` automatically (marked `AUTO`). Anything else is held in the same review issue, shown as **CRACKDOWN**.
+- **To accept a held one:** `python3 scamcast/review.py accept N --points phone_identity`
+- **Backfill:** `review.py refilter` re-checks old policy releases already in the inbox, and recovers crackdown announcements that were filtered out before this existed.
+
 ---
 
 Built with AI-assisted development (Claude).

@@ -203,3 +203,70 @@ class TestNearDuplicate(unittest.TestCase):
         d, _, why = autoreview.decide(it, {"pretext:loan", "target:general"}, set(), recent)
         self.assertEqual(d, "hold")
         self.assertIn("A99", why[0])
+
+
+class TestCountermeasures(unittest.TestCase):
+    def setUp(self):
+        from scamcast import autoreview
+        self.ar = autoreview
+        self.tmp = tempfile.mkdtemp()
+        for f in ("alerts.csv", "countermeasures.csv"):
+            shutil.copy(os.path.join(ROOT, "data", f), os.path.join(self.tmp, f))
+        self._paths = (review.INBOX, review.ALERTS, review.CMS, autoreview.LOG, autoreview.NEEDED)
+        review.INBOX = os.path.join(self.tmp, "inbox.jsonl")
+        review.ALERTS = os.path.join(self.tmp, "alerts.csv")
+        review.CMS = os.path.join(self.tmp, "countermeasures.csv")
+        autoreview.LOG = os.path.join(self.tmp, "log.jsonl")
+        autoreview.NEEDED = os.path.join(self.tmp, "needed.md")
+
+    def tearDown(self):
+        review.INBOX, review.ALERTS, review.CMS, self.ar.LOG, self.ar.NEEDED = self._paths
+        shutil.rmtree(self.tmp)
+
+    def test_classifier(self):
+        from scamcast.lexicon import control_points, is_countermeasure
+        self.assertTrue(is_countermeasure("보이스피싱 의심 금융·통신·수사정보, ASAP 통해 본격적으로 공유됩니다"))
+        self.assertTrue(is_countermeasure("휴대폰 개통 시 안면인증 의무화…대포폰 차단"))
+        self.assertFalse(is_countermeasure("‘보이스피싱 근절 종합대책’ 1년, 발생건수 40% 감소 성과"))
+        self.assertFalse(is_countermeasure("추석 명절 전후 보이스피싱 피해에 주의하세요!"))
+        self.assertFalse(is_countermeasure("AI 금융사기 대응역량 강화를 위한 2026 세계투자자주간 개최"))
+        self.assertEqual(sorted(control_points("휴대폰 개통 시 안면인증 의무화")), ["phone_identity"])
+
+    def item(self, uid, title, title_points, date="2027-03-02"):
+        return {"uid": uid, "org": "FSC", "source": "fsc_press", "date": date, "title": title,
+                "url": "https://example.org/" + uid, "kind": "countermeasure", "status": "pending",
+                "title_points": title_points, "suggested_points": title_points}
+
+    def test_auto_and_hold(self):
+        review.save_inbox([
+            self.item("a", "휴대폰 개통 안면인증 의무화로 대포폰 차단", ["phone_identity"]),
+            self.item("b", "계좌 지급정지·번호 차단 동시 시행", ["bank_rails", "phone_identity"], "2027-05-01"),
+        ])
+        with redirect_stdout(io.StringIO()):
+            self.ar.run()
+        out = {i["uid"]: i for i in review.load_inbox()}
+        self.assertEqual(out["a"]["status"], "accepted")
+        self.assertEqual(out["b"]["status"], "pending")       # two routes named -> person decides
+        rows = list(csv.DictReader(open(review.CMS, encoding="utf-8")))
+        self.assertEqual(rows[-1]["control_points"], "phone_identity")
+        self.assertTrue(rows[-1]["note"].startswith("AUTO"))
+        self.assertIn("CRACKDOWN", open(self.ar.NEEDED, encoding="utf-8").read())
+        # the model still loads countermeasures with the new column
+        from scamcast import model
+        old = model.DATA
+        try:
+            model.DATA = self.tmp
+            shutil.copy(os.path.join(ROOT, "data", "context_events.csv"), self.tmp)
+            shutil.copy(os.path.join(ROOT, "data", "foreign_techniques.csv"), self.tmp)
+            _, _, cms, _ = model.load_data()
+            self.assertEqual(cms[-1]["points"], ["phone_identity"])
+        finally:
+            model.DATA = old
+
+    def test_human_accept_with_points(self):
+        review.save_inbox([self.item("b", "계좌 지급정지·번호 차단 동시 시행", ["bank_rails", "phone_identity"])])
+        with redirect_stdout(io.StringIO()):
+            review.main(["accept", "0", "--points", "bank_rails"])
+        rows = list(csv.DictReader(open(review.CMS, encoding="utf-8")))
+        self.assertEqual(rows[-1]["control_points"], "bank_rails")
+        self.assertTrue(rows[-1]["note"].startswith("HUMAN"))

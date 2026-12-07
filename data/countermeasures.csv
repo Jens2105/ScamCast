@@ -1,6 +1,9 @@
-id,date,control_points,detail,url
+id,date,control_points,detail,url,note
 C01,2024-02-07,sms_channel|bank_rails|phone_identity,Gov TF: warnings to bait-text recipients; face recognition for account opening; MVNO ID scanners,https://m.korea.kr/news/policyNewsView.do?newsId=148925677
 C02,2025-08-28,app_install|phone_identity|bank_rails,Comprehensive plan: 3-layer malicious-app blocking; 10-minute number blocking; burner-phone controls; bank liability,https://www.fsc.go.kr/po010102/85186?curPage=28
 C03,2026-02-03,bank_rails,Telecom-fraud refund act amended (bank detection + information sharing; in force 2026-08-04),https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=219177
 C04,2026-05-12,phone_identity,SIM-box (caller-ID spoofing device) ban; default block on phones opened in your name,https://www.newsis.com/view/NISX20260512_0003626599
 C05,2026-07-06,phone_identity,Face / extra ID verification mandatory for phone activation,https://khan.co.kr/article/202607060733001
+C06,2026-08-04,bank_rails,"보이스피싱 의심 금융·통신·수사정보, ｢ASAP에이샙*｣ 통해 본격적으로 공유됩니다. * 보이스피싱 정보공유·분석 AI 플랫폼 (AI-based anti-phishing Sharing & Analysis Platform)",https://www.fsc.go.kr/no010101/87474?srchCtgry=&curPage=26&srchKey=&srchText=&srchBeginDt=&srchEndDt=,AUTO ingested fsc_press
+C07,2026-09-15,bank_rails,보이스피싱으로 인한 카드결제 피해 예방 및 구제를 강화하겠습니다,https://www.fss.or.kr/fss/bbs/B0000188/view.do?nttId=228611&menuNo=200218&pageIndex=24,AUTO ingested fss_alerts
+C08,2026-08-20,bank_rails|phone_identity,금융·통신·수사 협업으로 보이스피싱 피해 신고 전에 막는다! - 제2차 보이스피싱 근절 협의회 개최,https://www.fsc.go.kr/no010101/87565?srchCtgry=&curPage=25&srchKey=&srchText=&srchBeginDt=&srchEndDt=,HUMAN ingested fsc_press

@@ -2,15 +2,15 @@
  "model": {
   "cutoffs_scored": 29,
   "precision_at_k": 0.238,
-  "precision_recurring_items": 0.277,
-  "precision_new_items": 0.193,
-  "share_new_items": 0.466,
-  "mean_new_items_per_month": 1.38,
+  "precision_recurring_items": 0.276,
+  "precision_new_items": 0.194,
+  "share_new_items": 0.462,
+  "mean_new_items_per_month": 1.41,
   "novel_parts_total": 26,
   "novel_parts_caught": 6,
   "novel_recall": 0.231,
   "median_lead_days": 163.5,
-  "brier": 0.1119,
+  "brier": 0.112,
   "brier_constant_rate": 0.1216,
   "candidates_scored": 1016,
   "caught": {
@@ -70,15 +70,15 @@
   "calibration": [
    {
     "bin": "0.0-0.1",
-    "n": 383,
-    "mean_p": 0.062,
-    "hit_rate": 0.123
+    "n": 353,
+    "mean_p": 0.06,
+    "hit_rate": 0.122
    },
    {
     "bin": "0.1-0.2",
-    "n": 423,
-    "mean_p": 0.137,
-    "hit_rate": 0.076
+    "n": 453,
+    "mean_p": 0.136,
+    "hit_rate": 0.079
    },
    {
     "bin": "0.2-0.3",
@@ -1687,17 +1687,7 @@
       "money:transfer",
       "target:elderly"
      ],
-     0.099,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "target:investors"
-     ],
-     0.099,
+     0.103,
      [
       "recombination"
      ]
@@ -1707,7 +1697,17 @@
       "money:transfer",
       "pretext:investment"
      ],
-     0.099,
+     0.103,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "target:investors"
+     ],
+     0.103,
      [
       "recombination"
      ]
@@ -1717,7 +1717,7 @@
       "money:transfer",
       "pretext:wedding_funeral"
      ],
-     0.099,
+     0.103,
      [
       "recombination"
      ]
@@ -1727,7 +1727,7 @@
       "pretext:institution",
       "target:parents"
      ],
-     0.121,
+     0.125,
      [
       "recombination"
      ]
@@ -1737,7 +1737,7 @@
       "pretext:institution",
       "tool:fake_site"
      ],
-     0.121,
+     0.125,
      [
       "recombination"
      ]
@@ -1747,7 +1747,7 @@
       "target:parents",
       "tool:malicious_app"
      ],
-     0.114,
+     0.118,
      [
       "recombination"
      ]
@@ -1757,7 +1757,7 @@
       "target:youth",
       "tool:malicious_app"
      ],
-     0.099,
+     0.103,
      [
       "recombination"
      ]
@@ -1767,7 +1767,7 @@
       "target:elderly",
       "tool:malicious_app"
      ],
-     0.099,
+     0.103,
      [
       "recombination"
      ]
@@ -1797,17 +1797,7 @@
       "money:transfer",
       "target:elderly"
      ],
-     0.098,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "target:investors"
-     ],
-     0.098,
+     0.101,
      [
       "recombination"
      ]
@@ -1817,7 +1807,17 @@
       "money:transfer",
       "pretext:investment"
      ],
-     0.098,
+     0.101,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "target:investors"
+     ],
+     0.101,
      [
       "recombination"
      ]
@@ -1827,7 +1827,7 @@
       "money:transfer",
       "pretext:wedding_funeral"
      ],
-     0.098,
+     0.101,
      [
       "recombination"
      ]
@@ -1837,7 +1837,7 @@
       "pretext:institution",
       "target:parents"
      ],
-     0.119,
+     0.123,
      [
       "recombination"
      ]
@@ -1847,7 +1847,7 @@
       "pretext:institution",
       "tool:fake_site"
      ],
-     0.119,
+     0.123,
      [
       "recombination"
      ]
@@ -1857,7 +1857,7 @@
       "target:parents",
       "tool:malicious_app"
      ],
-     0.112,
+     0.116,
      [
       "recombination"
      ]
@@ -1867,7 +1867,7 @@
       "target:youth",
       "tool:malicious_app"
      ],
-     0.098,
+     0.101,
      [
       "recombination"
      ]
@@ -1897,7 +1897,7 @@
       "pretext:institution",
       "tool:fake_site"
      ],
-     0.166,
+     0.17,
      [
       "recombination"
      ]
@@ -1907,17 +1907,7 @@
       "money:transfer",
       "target:elderly"
      ],
-     0.126,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "target:investors"
-     ],
-     0.126,
+     0.129,
      [
       "recombination"
      ]
@@ -1927,7 +1917,17 @@
       "money:transfer",
       "pretext:investment"
      ],
-     0.126,
+     0.129,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "target:investors"
+     ],
+     0.129,
      [
       "recombination"
      ]
@@ -1937,7 +1937,7 @@
       "money:transfer",
       "pretext:wedding_funeral"
      ],
-     0.126,
+     0.129,
      [
       "recombination"
      ]
@@ -1947,7 +1947,7 @@
       "pretext:institution",
       "target:parents"
      ],
-     0.151,
+     0.155,
      [
       "recombination"
      ]
@@ -1957,7 +1957,7 @@
       "target:parents",
       "tool:malicious_app"
      ],
-     0.151,
+     0.155,
      [
       "recombination"
      ]
@@ -1967,7 +1967,7 @@
       "target:youth",
       "tool:malicious_app"
      ],
-     0.132,
+     0.136,
      [
       "recombination"
      ]
@@ -3138,18 +3138,9 @@
    "2026-09-01": [
     [
      [
-      "control:victim_calls"
-     ],
-     0.397,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:crypto_atm"
      ],
-     0.367,
+     0.616,
      [
       "import",
       "substitution"
@@ -3157,45 +3148,9 @@
     ],
     [
      [
-      "channel:messenger"
-     ],
-     0.397,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:email"
-     ],
-     0.397,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:esim_swap"
-     ],
-     0.397,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:account_takeover"
-     ],
-     0.397,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:cash_handoff"
      ],
-     0.28,
+     0.542,
      [
       "substitution"
      ]
@@ -3204,7 +3159,7 @@
      [
       "money:crypto"
      ],
-     0.28,
+     0.542,
      [
       "substitution"
      ]
@@ -3213,7 +3168,7 @@
      [
       "money:gold"
      ],
-     0.28,
+     0.542,
      [
       "substitution"
      ]
@@ -3222,13 +3177,68 @@
      [
       "money:gift_card"
      ],
-     0.28,
+     0.542,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:virtual_account"
+     ],
+     0.542,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "control:victim_calls"
+     ],
+     0.542,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:messenger"
+     ],
+     0.542,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:email"
+     ],
+     0.542,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "tool:esim_swap"
+     ],
+     0.542,
      [
       "substitution"
      ]
     ]
    ],
    "2026-10-01": [
+    [
+     [
+      "money:crypto_atm"
+     ],
+     0.669,
+     [
+      "import",
+      "substitution"
+     ]
+    ],
     [
      [
       "pretext:incident_compensation"
@@ -3240,64 +3250,9 @@
     ],
     [
      [
-      "control:victim_calls"
-     ],
-     0.392,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:messenger"
-     ],
-     0.392,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:email"
-     ],
-     0.392,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:esim_swap"
-     ],
-     0.392,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:account_takeover"
-     ],
-     0.392,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "money:crypto_atm"
-     ],
-     0.297,
-     [
-      "import",
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:cash_handoff"
      ],
-     0.21,
+     0.601,
      [
       "substitution"
      ]
@@ -3306,7 +3261,7 @@
      [
       "money:crypto"
      ],
-     0.21,
+     0.601,
      [
       "substitution"
      ]
@@ -3315,7 +3270,52 @@
      [
       "money:gold"
      ],
-     0.21,
+     0.601,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:gift_card"
+     ],
+     0.601,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:virtual_account"
+     ],
+     0.601,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "control:victim_calls"
+     ],
+     0.537,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:messenger"
+     ],
+     0.537,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:email"
+     ],
+     0.537,
      [
       "substitution"
      ]
@@ -3333,54 +3333,9 @@
     ],
     [
      [
-      "control:victim_calls"
-     ],
-     0.387,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:messenger"
-     ],
-     0.387,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:email"
-     ],
-     0.387,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:esim_swap"
-     ],
-     0.387,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:account_takeover"
-     ],
-     0.387,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:crypto_atm"
      ],
-     0.293,
+     0.593,
      [
       "import",
       "substitution"
@@ -3390,7 +3345,7 @@
      [
       "money:cash_handoff"
      ],
-     0.207,
+     0.516,
      [
       "substitution"
      ]
@@ -3399,7 +3354,7 @@
      [
       "money:crypto"
      ],
-     0.207,
+     0.516,
      [
       "substitution"
      ]
@@ -3408,7 +3363,52 @@
      [
       "money:gold"
      ],
-     0.207,
+     0.516,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:gift_card"
+     ],
+     0.516,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:virtual_account"
+     ],
+     0.516,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "control:victim_calls"
+     ],
+     0.45,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:messenger"
+     ],
+     0.45,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:email"
+     ],
+     0.45,
      [
       "substitution"
      ]
@@ -3426,18 +3426,9 @@
     ],
     [
      [
-      "control:victim_calls"
-     ],
-     0.336,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:crypto_atm"
      ],
-     0.301,
+     0.603,
      [
       "import",
       "substitution"
@@ -3445,45 +3436,9 @@
     ],
     [
      [
-      "channel:messenger"
-     ],
-     0.336,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "channel:email"
-     ],
-     0.336,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:esim_swap"
-     ],
-     0.336,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
-      "tool:account_takeover"
-     ],
-     0.336,
-     [
-      "substitution"
-     ]
-    ],
-    [
-     [
       "money:cash_handoff"
      ],
-     0.214,
+     0.527,
      [
       "substitution"
      ]
@@ -3492,7 +3447,7 @@
      [
       "money:crypto"
      ],
-     0.214,
+     0.527,
      [
       "substitution"
      ]
@@ -3501,7 +3456,52 @@
      [
       "money:gold"
      ],
-     0.214,
+     0.527,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:gift_card"
+     ],
+     0.527,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "money:virtual_account"
+     ],
+     0.527,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "control:victim_calls"
+     ],
+     0.461,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:messenger"
+     ],
+     0.461,
+     [
+      "substitution"
+     ]
+    ],
+    [
+     [
+      "channel:email"
+     ],
+     0.461,
      [
       "substitution"
      ]
@@ -3511,7 +3511,7 @@
  },
  "baselines": {
   "momentum": {
-   "precision_at_k": 0.486,
+   "precision_at_k": 0.476,
    "novel_recall": 0.0
   },
   "random_fresh_list_monthly": {
@@ -3519,8 +3519,8 @@
    "novel_recall": 0.271
   },
   "random_same_churn_as_model": {
-   "precision_at_k": 0.245,
-   "novel_recall": 0.118
+   "precision_at_k": 0.243,
+   "novel_recall": 0.116
   }
  },
  "ablation": {

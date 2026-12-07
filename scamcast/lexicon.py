@@ -104,3 +104,40 @@ def is_alert(title: str, loose: bool = False) -> bool:
 def title_key(title: str) -> str:
     """Normalised title for duplicate detection (same alert posted by FSC and FSS)."""
     return re.sub(r"[^0-9A-Za-z가-힣]", "", title)[:24]
+
+
+# ---------------------------------------------------------------- countermeasures
+# A crackdown announcement: a scam word + a policy word, and not a results/meeting/education notice.
+CM_SCAM = ["보이스피싱", "피싱", "스미싱", "대포통장", "대포폰", "변작", "심박스", "전기통신금융사기",
+           "통신사기", "명의도용", "금융사기"]
+CM_CUES = ["시행", "도입", "개정", "대책", "의무화", "금지", "차단", "공유", "출범", "강화", "막는다",
+           "돌려받을", "정지", "본격"]
+CM_EXCLUDE = ["성과", "검거", "간담회", "교육", "특강", "보험사기", "주의하세요", "조심", "유의",
+              "공모전", "시상식", "채용", "주간"]
+# Which control point a measure hardens (see BYPASS in model.py).
+POINT_WORDS = {
+    # Words for measures that make a route HARDER to use. Victim refunds/compensation are not
+    # listed on purpose: they help victims after the fact but don't block anything.
+    "bank_rails": ["계좌", "지급정지", "대포통장", "이상거래", "FDS", "의심거래", "정보공유", "ASAP",
+                   "카드결제"],
+    "phone_identity": ["개통", "대포폰", "안면인증", "본인확인", "심박스", "변작", "발신번호", "가입제한",
+                       "알뜰폰", "번호 차단", "번호차단", "휴대폰 개통", "휴대전화"],
+    "sms_channel": ["미끼문자", "대량문자", "문자 차단", "스팸", "문자중계"],
+    "app_install": ["악성앱", "악성 앱", "앱 설치", "단말기"],
+}
+
+
+def is_countermeasure(title: str) -> bool:
+    scam = any(t in title for t in CM_SCAM)
+    cue = any(c in title for c in CM_CUES)
+    return scam and cue and not any(x in title for x in CM_EXCLUDE)
+
+
+def control_points(text: str):
+    """{point: [matched words]} for a block of Korean text."""
+    out = {}
+    for point, words in POINT_WORDS.items():
+        hits = [w for w in words if w in text]
+        if hits:
+            out[point] = hits
+    return out

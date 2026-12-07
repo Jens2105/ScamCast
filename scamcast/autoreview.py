@@ -80,6 +80,29 @@ def decide(item, known, done_titles, recent=()):
     return ("hold" if reasons else "accept"), sorted(parts), reasons or ["all auto-accept rules passed"]
 
 
+CM_NEAR_DAYS = 30
+
+
+def decide_countermeasure(item, recent_cms):
+    """Crackdowns change the model a lot, so only the clearest ones are automatic:
+    exactly one control point named in the title, a date, and no recorded crackdown
+    on the same point within 30 days."""
+    reasons = []
+    title_pts = item.get("title_points", [])
+    pts = sorted(set(item.get("suggested_points", [])) | set(title_pts))
+    if len(title_pts) != 1:
+        reasons.append(f"title names {len(title_pts)} control points - a person should decide which route it blocks")
+    if not item.get("date"):
+        reasons.append("no publication date found")
+    else:
+        d = dt.date.fromisoformat(item["date"])
+        near = [c["id"] for c in recent_cms
+                if abs((c["date"] - d).days) <= CM_NEAR_DAYS and set(pts) & c["points"]]
+        if near:
+            reasons.append("possible duplicate of " + ", ".join(near))
+    return ("hold" if reasons else "accept"), (title_pts if not reasons else pts), reasons or ["clear single control point"]
+
+
 def append_alert(item, parts, row_id):
     with open(review.ALERTS, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow([row_id, item["date"], item["org"], item["title"], "|".join(parts),
@@ -94,9 +117,28 @@ def run(dry_run=False, log=print):
     done_titles = {title_key(r["title"]) for r in rows}
     recent = [{"id": r["id"], "date": dt.date.fromisoformat(r["date"]), "parts": set(r["parts"].split("|"))}
               for r in rows]
+    with open(review.CMS, encoding="utf-8") as f:
+        recent_cms = [{"id": r["id"], "date": dt.date.fromisoformat(r["date"]),
+                       "points": set(r["control_points"].split("|"))} for r in csv.DictReader(f)]
     held, accepted, dups, decisions = [], [], [], []
     for it in items:
         if it["status"] != "pending":
+            continue
+        if it.get("kind") == "countermeasure":
+            decision, parts, reasons = decide_countermeasure(it, recent_cms)
+            rec = {"time": dt.datetime.now().isoformat(timespec="seconds"), "uid": it["uid"], "kind": "countermeasure",
+                   "title": it["title"], "decision": decision, "points": parts, "reasons": reasons}
+            if decision == "accept" and not dry_run:
+                cid = review.append_countermeasure(it["date"], parts, it["title"], it["url"],
+                                                   f"AUTO ingested {it['source']}")
+                it["status"], it["accepted_as"], it["reviewer"] = "accepted", cid, "auto"
+                rec["accepted_as"] = cid
+                recent_cms.append({"id": cid, "date": dt.date.fromisoformat(it["date"]), "points": set(parts)})
+                accepted.append(rec)
+            elif decision == "hold":
+                held.append((it, rec))
+            decisions.append(rec)
+            log(f"{decision.upper():9} CRACKDOWN {it['date']} {it['title'][:55]}\n          points={parts}\n          why: {'; '.join(reasons)}")
             continue
         decision, parts, reasons = decide(it, known, done_titles, recent)
         rec = {"time": dt.datetime.now().isoformat(timespec="seconds"), "uid": it["uid"],
@@ -137,8 +179,10 @@ def write_needed(items, recs):
              "Run locally: `git pull`, then `python3 scamcast/review.py list`, accept/reject, "
              "`./update.sh site`, commit and push.", ""]
     for it, rec in zip(items, recs):
-        lines += [f"- [ ] **{it['date']} [{it['org']}]** [{it['title']}]({it['url']})",
-                  f"  - suggested parts: `{' '.join(rec['parts'])}`",
+        crack = rec.get("kind") == "countermeasure"
+        sugg = rec["points"] if crack else rec["parts"]
+        lines += [f"- [ ] {'**CRACKDOWN** ' if crack else ''}**{it['date']} [{it['org']}]** [{it['title']}]({it['url']})",
+                  f"  - suggested {'control points' if crack else 'parts'}: `{' '.join(sugg)}`",
                   f"  - held because: {'; '.join(rec['reasons'])}"]
         for l in it.get("novelty_lines", [])[:2]:
             lines.append(f"  - > {l[:200]}")
