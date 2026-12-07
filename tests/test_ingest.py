@@ -130,3 +130,76 @@ class TestHelpers(unittest.TestCase):
 
     def test_strip_template(self):
         self.assertEqual(ingest.strip_template("메뉴\n본문 내용\n푸터", {"메뉴", "푸터"}), "본문 내용")
+
+
+class TestAutoReview(unittest.TestCase):
+    def setUp(self):
+        from scamcast import autoreview
+        self.ar = autoreview
+        self.tmp = tempfile.mkdtemp()
+        shutil.copy(os.path.join(ROOT, "data", "alerts.csv"), os.path.join(self.tmp, "alerts.csv"))
+        self._paths = (review.INBOX, review.ALERTS, autoreview.LOG, autoreview.NEEDED)
+        review.INBOX = os.path.join(self.tmp, "inbox.jsonl")
+        review.ALERTS = os.path.join(self.tmp, "alerts.csv")
+        autoreview.LOG = os.path.join(self.tmp, "log.jsonl")
+        autoreview.NEEDED = os.path.join(self.tmp, "needed.md")
+
+    def tearDown(self):
+        review.INBOX, review.ALERTS, self.ar.LOG, self.ar.NEEDED = self._paths
+        shutil.rmtree(self.tmp)
+
+    def item(self, uid, title, strong, evidence=None, novelty=(), date="2027-03-02"):
+        return {"uid": uid, "org": "FSS", "source": "fss_alerts", "date": date, "title": title,
+                "url": "https://example.org/" + uid, "suggested_parts": strong, "strong_parts": strong,
+                "evidence": evidence or {p: ["x"] for p in strong}, "novelty_lines": list(novelty),
+                "status": "pending"}
+
+    def test_decisions(self):
+        items = [
+            self.item("a", "상품권을 사면 대출이 된다? 100% 보이스피싱입니다", ["pretext:loan", "money:gift_card"]),
+            self.item("b", "QR 큐싱 주의하세요", ["tool:qr_code", "pretext:public_fine"]),          # new part
+            self.item("c", "가짜 앱 조심하세요", ["pretext:investment"], novelty=["최근 신종 수법이 확인"]),
+            self.item("d", "보이스피싱 주의", ["channel:sms", "channel:call"]),                       # no core part
+            self.item("e", "신종피싱 사기에 유의하세요", ["pretext:loan"], novelty=["신종피싱 의심계좌 거래정지제도"],
+                      date="2027-05-20"),   # far from "a", so not a near-duplicate
+        ]
+        review.save_inbox(items)
+        with redirect_stdout(io.StringIO()):
+            self.ar.run()
+        out = {i["uid"]: i for i in review.load_inbox()}
+        self.assertEqual(out["a"]["status"], "accepted")
+        self.assertEqual(out["a"]["reviewer"], "auto")
+        self.assertEqual(out["b"]["status"], "pending")      # held: would add a new technique
+        self.assertEqual(out["c"]["status"], "pending")      # held: calls itself new
+        self.assertEqual(out["d"]["status"], "pending")      # held: no lure/money part
+        self.assertEqual(out["e"]["status"], "accepted")     # 신종피싱 boilerplate is not "new"
+        rows = list(csv.DictReader(open(review.ALERTS, encoding="utf-8")))
+        auto = [r for r in rows if r["note"].startswith("AUTO")]
+        self.assertEqual(len(auto), 2)
+        self.assertIn("money:gift_card", auto[0]["parts"])
+        with open(self.ar.NEEDED, encoding="utf-8") as f:
+            needed = f.read()
+        self.assertIn("QR", needed)
+        self.assertIn("new part", needed)
+        with open(self.ar.LOG, encoding="utf-8") as f:
+            self.assertEqual(len(f.readlines()), 5)
+
+    def test_dry_run_changes_nothing(self):
+        review.save_inbox([self.item("a", "상품권 보이스피싱입니다", ["pretext:loan", "money:gift_card"])])
+        before = open(review.ALERTS, encoding="utf-8").read()
+        with redirect_stdout(io.StringIO()):
+            self.ar.run(dry_run=True)
+        self.assertEqual(open(review.ALERTS, encoding="utf-8").read(), before)
+        self.assertEqual(review.load_inbox()[0]["status"], "pending")
+
+
+class TestNearDuplicate(unittest.TestCase):
+    def test_same_week_same_lure_is_held(self):
+        import datetime as dt
+        from scamcast import autoreview
+        it = {"title": "대출 사기 주의하세요", "date": "2027-03-05", "strong_parts": ["pretext:loan"],
+              "evidence": {}, "novelty_lines": []}
+        recent = [{"id": "A99", "date": dt.date(2027, 3, 2), "parts": {"pretext:loan"}}]
+        d, _, why = autoreview.decide(it, {"pretext:loan", "target:general"}, set(), recent)
+        self.assertEqual(d, "hold")
+        self.assertIn("A99", why[0])

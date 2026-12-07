@@ -224,6 +224,7 @@ def build(today=None):
     rows, start, end = forecast_status(fc, alerts, today)
     real = [a for a in alerts if not a["seed"]]
     hits = sum(1 for _, s, _ in rows if s == "hit")
+    n_auto = sum(1 for a in real if a.get("note", "").startswith("AUTO"))
 
     status_html = {
         "hit": bi("✓ 적중", "✓ Confirmed"),
@@ -247,7 +248,8 @@ def build(today=None):
 
     recent = []
     for a in sorted(real, key=lambda a: a["date"], reverse=True)[:12]:
-        recent.append(f'<tr><td class="num">{a["date"]}</td><td>{esc(a["org"])}</td>'
+        auto = ' <span class="small">· auto</span>' if a.get("note", "").startswith("AUTO") else ""
+        recent.append(f'<tr><td class="num">{a["date"]}</td><td>{esc(a["org"])}{auto}</td>'
                       f'<td><a href="{esc(a["url"])}">{esc(a["title"])}</a><div>{chips(a["parts"])}</div></td></tr>')
 
     m, base = bt["model"], bt["baselines"]
@@ -258,7 +260,8 @@ def build(today=None):
 
     ctx = {"fc_issued": fc["issued"], "start": start, "end": end, "fc_name": fc_name,
            "last_alert": max(a["date"] for a in real), "n_cal": cal["n_predictions"],
-           "brier_raw": cal["raw"]["brier"], "brier_const": cal["constant_rate"]["brier"]}
+           "brier_raw": cal["raw"]["brier"], "brier_const": cal["constant_rate"]["brier"],
+           "n_auto": n_auto, "n_human": len(real) - n_auto}
     template = TEMPLATE
     for i, t in enumerate(_texts(ctx)):   # bilingual copy goes in before .format()
         template = template.replace("{{" + str(i) + "}}", t.replace("{", "{{").replace("}", "}}"))
@@ -434,8 +437,10 @@ def _texts(ctx):
         bi(f"예측 파일 {ctx['fc_name']}은 SHA-256으로 고정되어 사후 수정할 수 없습니다. 확률은 과거 결과로 보정된 값입니다.",
            f"Forecast file {ctx['fc_name']} is locked with a SHA-256 hash and cannot be edited afterwards. Probabilities are calibrated on past outcomes."),
         bi("최근 공식 경보", "Latest official alerts"),
-        bi(f"금융위·금감원·경찰청 발표를 매일 수집하고 사람이 검토합니다. 마지막 경보: {ctx['last_alert']}",
-           f"FSC, FSS and police releases are collected daily and checked by a person. Latest alert: {ctx['last_alert']}"),
+        bi(f"금융위·금감원·경찰청 발표를 매일 수집합니다. 명확한 경보는 자동 분류(예측과 분리된 고정 규칙), 신종·불명확한 경보는 사람이 검토합니다. "
+           f"사람 검토 {ctx['n_human']}건 · 자동 {ctx['n_auto']}건 · 마지막 경보: {ctx['last_alert']}",
+           f"FSC, FSS and police releases are collected daily. Clear-cut alerts are labelled automatically by fixed rules that never see the forecast; "
+           f"new or unclear ones are checked by a person. Human-checked {ctx['n_human']} · automatic {ctx['n_auto']} · latest alert: {ctx['last_alert']}"),
         bi("날짜", "Date"), bi("기관", "Source"), bi("경보 · 요소", "Alert · parts"),
         bi("분기별 공식 경보", "Official alerts per quarter"),
         bi("막대 위에 마우스를 올리면 새로 등장한 요소 수도 보입니다", "Hover a bar for the number of new parts that quarter"),

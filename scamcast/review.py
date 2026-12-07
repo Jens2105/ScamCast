@@ -126,8 +126,8 @@ def main(argv=None, confirm=input):
     row_id = next_id()
     with open(ALERTS, "a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow([row_id, date, it["org"], it["title"], "|".join(sorted(parts)),
-                                it["url"], f"ingested {it['source']}"])
-    items[idx]["status"], items[idx]["accepted_as"] = "accepted", row_id
+                                it["url"], f"HUMAN ingested {it['source']}"])
+    items[idx]["status"], items[idx]["accepted_as"], items[idx]["reviewer"] = "accepted", row_id, "human"
     save_inbox(items)
     print(f"Added {row_id}: {date} {sorted(parts)}")
 

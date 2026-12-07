@@ -252,6 +252,36 @@ open docs/index.html
 - `.github/workflows/site.yml` rebuilds the page every time `data/` changes on `main`, for example after you merge an ingest PR.
 - The light/dark theme follows the system, or the ◐ button.
 
+
+## Hybrid review (automatic labelling with a human check)
+
+Every morning the `daily-ingest` workflow fetches new alerts, filters them, and runs `scamcast/autoreview.py`.
+
+**An alert is accepted automatically only if all of these hold:**
+- it is not a duplicate: same title, or an alert within 7 days sharing a lure or money part
+- it has a clear lure (`pretext:`) or money part
+- it adds **no new part**, so nothing would count as a new technique
+- it doesn't call itself new (신종 / 변종 / 새로운 수법). The legal term 신종피싱 is ignored.
+- it isn't a round-up listing more than 6 parts
+
+**Everything else is held for a person.** The workflow opens or updates a GitHub issue labelled `review-needed`, listing:
+- each held alert
+- its suggested parts
+- the reason it was held
+
+To handle it: `git pull`, then `python3 scamcast/review.py list`, accept or reject, `./update.sh site`, and push.
+
+**Integrity rules:**
+- **Blind:** `autoreview.py` never reads the forecast files, so the labels can't drift toward what the model predicted.
+- **Marked:** automatic rows carry `AUTO` in the `note` column, and human ones carry `HUMAN`. The public page shows both counts, and tags automatic rows with "· auto".
+- **Logged:** every decision, with its reasons, is appended to `data/review_log.jsonl`.
+- **Checked against real decisions:** replayed on the 10 alerts reviewed by hand on 2026-12-07, it accepted 2 and held 8.
+  - All three duplicates were held.
+  - The new proxy-purchase technique was held.
+  - Its parts were less complete than the human labels, which is why anything new goes to a person.
+
+Preview without changing anything: `python3 scamcast/autoreview.py --dry-run`
+
 ---
 
 Built with AI-assisted development (Claude).

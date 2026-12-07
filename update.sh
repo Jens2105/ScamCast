@@ -9,6 +9,7 @@ if [ "$1" = "site" ]; then
 fi
 python3 scamcast/ingest.py
 python3 scamcast/review.py refilter
+python3 scamcast/autoreview.py
 echo
 echo "== To review =="
 python3 scamcast/review.py list

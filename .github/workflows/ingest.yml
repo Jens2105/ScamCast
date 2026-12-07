@@ -5,23 +5,42 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pull-requests: write
+  issues: write
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python3 -m unittest discover tests
-      - run: python3 scamcast/ingest.py --pages 2 | tee ingest.log
-      - name: Open a PR with new items for review
-        uses: peter-evans/create-pull-request@v6
-        with:
-          branch: ingest/auto
-          title: "New official alerts to review"
-          commit-message: "ingest: new official alerts"
-          body-path: ingest.log
-          add-paths: |
-            data/inbox.jsonl
-            data/seen.json
+      - name: Fetch new official alerts
+        run: python3 scamcast/ingest.py --pages 2
+      - name: Filter, then auto-accept clear-cut alerts (blind, logged)
+        run: |
+          python3 scamcast/review.py refilter
+          python3 scamcast/autoreview.py
+      - name: Rebuild scores and page
+        run: |
+          python3 scamcast/backtest.py > /dev/null
+          python3 scamcast/calib_eval.py > /dev/null
+          python3 scamcast/build_site.py
+      - name: Commit
+        run: |
+          git config user.name "scamcast-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data docs output
+          git diff --cached --quiet || git commit -m "ingest: $(date -u +%F) new alerts / auto-review"
+          git push
+      - name: Ask a human about held alerts
+        run: |
+          if [ ! -f output/review_needed.md ]; then echo "Nothing held."; exit 0; fi
+          gh label create review-needed --color D93F0B --description "Alerts the bot would not label alone" --force
+          n=$(gh issue list --label review-needed --state open --json number -q '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file output/review_needed.md
+          else
+            gh issue create --title "Alerts waiting for review" --label review-needed --body-file output/review_needed.md
+          fi
