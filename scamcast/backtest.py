@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scamcast.model import (HORIZON_DAYS, Learner, forecast, load_data, momentum,  # noqa: E402
                             outcome, seen_parts)
 
-DATA_END = dt.date(2026, 12, 7)
+DATA_END = dt.date.today()   # windows that have closed by today are scored
 FIRST = dt.date(2024, 2, 1)
 K = 10
 

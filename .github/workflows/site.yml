@@ -1,5 +1,7 @@
 name: rebuild-site
 on:
+  schedule:
+    - cron: "47 0 * * *"   # 09:47 KST daily, after the ingest run: keeps countdown and statuses fresh
   push:
     branches: [main]
     paths: ["data/**", "scamcast/**", "output/forecast_*"]
