@@ -10,7 +10,7 @@
   "novel_parts_caught": 6,
   "novel_recall": 0.231,
   "median_lead_days": 163.5,
-  "brier": 0.112,
+  "brier": 0.1119,
   "brier_constant_rate": 0.1216,
   "candidates_scored": 1016,
   "caught": {
@@ -70,15 +70,15 @@
   "calibration": [
    {
     "bin": "0.0-0.1",
-    "n": 353,
-    "mean_p": 0.06,
-    "hit_rate": 0.122
+    "n": 363,
+    "mean_p": 0.061,
+    "hit_rate": 0.124
    },
    {
     "bin": "0.1-0.2",
-    "n": 453,
+    "n": 443,
     "mean_p": 0.136,
-    "hit_rate": 0.079
+    "hit_rate": 0.077
    },
    {
     "bin": "0.2-0.3",
@@ -1688,116 +1688,6 @@
       "money:transfer",
       "target:elderly"
      ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "pretext:investment"
-     ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "target:investors"
-     ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "pretext:wedding_funeral"
-     ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "pretext:institution",
-      "target:parents"
-     ],
-     0.125,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "pretext:institution",
-      "tool:fake_site"
-     ],
-     0.125,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "target:parents",
-      "tool:malicious_app"
-     ],
-     0.118,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "target:youth",
-      "tool:malicious_app"
-     ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ],
-    [
-     [
-      "target:elderly",
-      "tool:malicious_app"
-     ],
-     0.103,
-     [
-      "recombination"
-     ]
-    ]
-   ],
-   "2025-07-01": [
-    [
-     [
-      "pretext:payout"
-     ],
-     0.752,
-     [
-      "event"
-     ]
-    ],
-    [
-     [
-      "pretext:incident_compensation"
-     ],
-     0.686,
-     [
-      "event"
-     ]
-    ],
-    [
-     [
-      "money:transfer",
-      "target:elderly"
-     ],
      0.101,
      [
       "recombination"
@@ -1872,6 +1762,116 @@
      [
       "recombination"
      ]
+    ],
+    [
+     [
+      "target:elderly",
+      "tool:malicious_app"
+     ],
+     0.101,
+     [
+      "recombination"
+     ]
+    ]
+   ],
+   "2025-07-01": [
+    [
+     [
+      "pretext:payout"
+     ],
+     0.752,
+     [
+      "event"
+     ]
+    ],
+    [
+     [
+      "pretext:incident_compensation"
+     ],
+     0.686,
+     [
+      "event"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "target:elderly"
+     ],
+     0.099,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "pretext:investment"
+     ],
+     0.099,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "target:investors"
+     ],
+     0.099,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "money:transfer",
+      "pretext:wedding_funeral"
+     ],
+     0.099,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "pretext:institution",
+      "target:parents"
+     ],
+     0.121,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "pretext:institution",
+      "tool:fake_site"
+     ],
+     0.121,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "target:parents",
+      "tool:malicious_app"
+     ],
+     0.114,
+     [
+      "recombination"
+     ]
+    ],
+    [
+     [
+      "target:youth",
+      "tool:malicious_app"
+     ],
+     0.099,
+     [
+      "recombination"
+     ]
     ]
    ],
    "2025-08-01": [
@@ -1898,7 +1898,7 @@
       "pretext:institution",
       "tool:fake_site"
      ],
-     0.17,
+     0.168,
      [
       "recombination"
      ]
@@ -1908,7 +1908,7 @@
       "money:transfer",
       "target:elderly"
      ],
-     0.129,
+     0.128,
      [
       "recombination"
      ]
@@ -1918,7 +1918,7 @@
       "money:transfer",
       "pretext:investment"
      ],
-     0.129,
+     0.128,
      [
       "recombination"
      ]
@@ -1928,7 +1928,7 @@
       "money:transfer",
       "target:investors"
      ],
-     0.129,
+     0.128,
      [
       "recombination"
      ]
@@ -1938,7 +1938,7 @@
       "money:transfer",
       "pretext:wedding_funeral"
      ],
-     0.129,
+     0.128,
      [
       "recombination"
      ]
@@ -1948,7 +1948,7 @@
       "pretext:institution",
       "target:parents"
      ],
-     0.155,
+     0.153,
      [
       "recombination"
      ]
@@ -1958,7 +1958,7 @@
       "target:parents",
       "tool:malicious_app"
      ],
-     0.155,
+     0.153,
      [
       "recombination"
      ]
@@ -1968,7 +1968,7 @@
       "target:youth",
       "tool:malicious_app"
      ],
-     0.136,
+     0.134,
      [
       "recombination"
      ]
