@@ -159,8 +159,8 @@
     ],
     [
      [
-      "money:transfer",
-      "target:elderly"
+      "money:mule_account",
+      "pretext:family_acquaintance"
      ],
      0.105,
      [
@@ -1065,7 +1065,7 @@
       "money:transfer",
       "pretext:investment"
      ],
-     0.125,
+     0.121,
      [
       "recombination"
      ]
@@ -1075,7 +1075,7 @@
       "money:transfer",
       "target:investors"
      ],
-     0.125,
+     0.121,
      [
       "recombination"
      ]
