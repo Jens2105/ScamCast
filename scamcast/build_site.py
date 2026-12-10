@@ -511,8 +511,8 @@ def _texts(ctx):
              "Small sample (about 30 alerts). The high-probability bins still have little data.") + "</li><li>"
         + bi("이 사이트는 특정 번호·계좌·개인을 다루지 않으며, 수법 설명은 예방 수준으로만 씁니다.",
              "No phone numbers, accounts or individuals. Techniques are described only at warning level.") + "</li></ul>",
-        bi("피해가 의심되면 즉시 112 또는 금융회사에 지급정지를 요청하세요. 개인 연구 프로젝트이며 공식 기관과 무관합니다.",
-           "If you think you've been scammed, call 112 or your bank right away to freeze the transfer. Personal research project, not affiliated with any agency."),
+        bi("개인 연구 프로젝트이며 공식 기관과 무관합니다.",
+           "Personal research project, not affiliated with any agency."),
         bi("규제 이후 범죄자는 어디로 옮겨갔나 (학습된 우회 경로)", "Where criminals moved after each crackdown (learned bypass table)"),
         bi("규제가 시행될 때마다 그 전후 1년의 공식 경보를 비교해, 다른 요소보다 더 늘어난 요소를 우회 경로로 학습합니다. "
            "처음에는 전문가 목록에서 시작하고, 증거가 쌓일수록 데이터가 결정합니다. 규제 시기가 겹쳐 있어 아직 증거는 약합니다.",
